@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#155e75" />
+  <title>Computational Thinking · IITM BS Course Resources</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #0e7490;
+      --primary-dark: #164e63;
+      --primary-fg: #ffffff;
+      --primary-tint: rgba(14, 116, 144, 0.1);
+      --blue: #2563eb;
+      --blue-tint: rgba(37, 99, 235, 0.12);
+      --purple: #7c3aed;
+      --purple-tint: rgba(124, 58, 237, 0.12);
+      --amber: #d97706;
+      --amber-tint: rgba(217, 119, 6, 0.12);
+      --success: #16a34a;
+      --success-tint: rgba(22, 163, 74, 0.12);
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #1f2937;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0c4a6e;
+      --primary-fg: #0b1120;
+      --primary-tint: rgba(56, 189, 248, 0.14);
+      --blue: #60a5fa;
+      --blue-tint: rgba(96, 165, 250, 0.15);
+      --purple: #a78bfa;
+      --purple-tint: rgba(167, 139, 250, 0.15);
+      --amber: #fbbf24;
+      --amber-tint: rgba(251, 191, 36, 0.15);
+      --success: #4ade80;
+      --success-tint: rgba(74, 222, 128, 0.14);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+
+    /* Cayman-inspired Hero Banner */
+    .page-header {
+      background: linear-gradient(125deg, #0f172a 0%, #155e75 52%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 40px 20px 36px;
+      text-align: center;
+      position: relative;
+    }
+
+    .header-top-bar {
+      max-width: 1140px;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .course-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .header-theme-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .header-theme-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .project-name {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .project-tagline {
+      margin: 8px auto 22px;
+      max-width: 680px;
+      font-size: 15.5px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+      transition: transform 0.12s, background-color 0.15s;
+    }
+
+    .hero-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .hero-btn.solid {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #ffffff;
+    }
+
+    .hero-btn.solid:hover { background: #f1f5f9; }
+
+    /* Main Content Container */
+    .main-content {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 26px 18px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Progress Strip */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .progress-bar-bg {
+      flex: 1;
+      min-width: 180px;
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 9999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      transition: width 0.25s ease;
+    }
+
+    /* Section Titles */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sec-head h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+
+    /* Quick Access Cards */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .quick-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.14s, border-color 0.14s;
+    }
+
+    .quick-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .quick-card h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    .quick-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .cta-btn {
+      display: block;
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    .cta-blue { background: #1d4ed8; }
+    .cta-teal { background: #0e7490; }
+    .cta-purple { background: #6d28d9; }
+    .cta-amber { background: #b45309; }
+    .cta-blue:hover, .cta-teal:hover, .cta-purple:hover, .cta-amber:hover { opacity: 0.92; }
+
+    /* Filter Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .search-input:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    /* Week Grid */
+    .weeks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .week-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s, transform 0.14s;
+    }
+
+    .week-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .week-card.is-done {
+      border-color: var(--success);
+    }
+
+    .week-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .week-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+    }
+
+    .mod-q1 { background: var(--blue-tint); color: var(--blue); }
+    .mod-q2 { background: var(--purple-tint); color: var(--purple); }
+    .mod-et { background: var(--amber-tint); color: var(--amber); }
+
+    .check-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .check-btn.done {
+      background: var(--success-tint);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .week-title {
+      margin: 4px 0 4px;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    .week-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--fg);
+    }
+
+    .btn-link:hover { border-color: var(--primary); }
+
+    .btn-link.viz {
+      background: var(--primary-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    details.videos-box {
+      margin-top: 4px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      font-size: 12.5px;
+    }
+
+    details.videos-box summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    details.videos-box ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    details.videos-box a {
+      color: var(--fg);
+      text-decoration: none;
+    }
+
+    details.videos-box a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    /* Table View */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 11px 14px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .inline-link {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .inline-link:hover { text-decoration: underline; }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .site-footer a { color: var(--primary); text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <div class="header-top-bar">
+      <span class="course-pill">IIT Madras BS Degree · Foundation Level</span>
+      <button id="theme-toggle" class="header-theme-btn" type="button">Toggle Theme</button>
+    </div>
+    <h1 class="project-name">Computational Thinking</h1>
+    <p class="project-tagline">
+      Complete week-wise live session notes, quiz revision guides, and interactive HTML visualizers for Weeks 1–11.
+    </p>
+    <div class="hero-actions">
+      <a class="hero-btn solid" href="Week-1/Basics.html">Start Week 1 Notes →</a>
+      <a class="hero-btn" href="revision.html">Revision Sessions &amp; Self-Check</a>
+      <a class="hero-btn" href="Week-10/week10_graphs_visualizer.html">Week 10 Graph Visualizer</a>
+      <a class="hero-btn" href="https://github.com/shrikrishna97/Computational-Thinking" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Course Progress -->
+    <section class="progress-card" aria-label="Study progress">
+      <div>
+        <strong id="progress-label">0 / 11 Weeks Reviewed</strong>
+        <div class="muted">Track your revision progress across all 11 weeks (saved locally in your browser).</div>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="progress-fill" class="progress-bar-fill"></div>
+      </div>
+      <button id="reset-progress" class="filter-btn" type="button">Reset</button>
+    </section>
+
+    <!-- Quick Access Revision & Playlists -->
+    <section>
+      <div class="sec-head">
+        <h2>Revision Sessions &amp; Course Resources</h2>
+        <a class="inline-link" href="revision.html">Open Revision Hub &amp; Interactive Self-Check →</a>
+      </div>
+      <div class="quick-grid">
+        <div class="quick-card">
+          <div>
+            <h3>Quiz 1 Revision (Weeks 1–4)</h3>
+            <p>Quick notes covering datasets, flowcharts to pseudocode, procedures, side effects, and binning.</p>
+          </div>
+          <a class="cta-btn cta-blue" href="Quiz1-Revision.html">Open Quiz 1 Revision</a>
+        </div>
+        <div class="quick-card">
+          <div>
+            <h3>Quiz 2 Revision (Weeks 5–8)</h3>
+            <p>Concise guide to lists, insertion sort, hypothesis testing, dictionaries, and mutation side effects.</p>
+          </div>
+          <a class="cta-btn cta-purple" href="Quiz2-Revision.html">Open Quiz 2 Revision</a>
+        </div>
+        <div class="quick-card">
+          <div>
+            <h3>End Term Revision (Weeks 9–11)</h3>
+            <p>Quick notes for matrices, mentoring &amp; similarity graphs, transitive closure, edge labels, recursion, BFS &amp; DFS.</p>
+          </div>
+          <a class="cta-btn cta-amber" href="EndTerm-Revision.html">Open End Term Revision</a>
+        </div>
+        <div class="quick-card">
+          <div>
+            <h3>Revision Hub &amp; Practice</h3>
+            <p>All revision sessions, Graph Practice MCQs/MSQs, and an interactive self-check quiz across Weeks 1–11.</p>
+          </div>
+          <a class="cta-btn cta-teal" href="revision.html">Open Revision Hub</a>
+        </div>
+        <div class="quick-card">
+          <div>
+            <h3>Graph Practice Questions</h3>
+            <p>Adjacency matrix MCQs and MSQs using the Scores dataset (mentoring, similarity, and pairing).</p>
+          </div>
+          <a class="cta-btn cta-blue" href="Practice.html">Solve Practice Set</a>
+        </div>
+        <div class="quick-card">
+          <div>
+            <h3>CT Video Playlist (Hindi)</h3>
+            <p>Official IITM Computational Thinking lecture series playlist covering foundational concepts.</p>
+          </div>
+          <a class="cta-btn cta-teal" href="https://youtube.com/playlist?list=PLZ2ps__7DhBZfS4xedW9beQ-JwyMRJV7z" target="_blank" rel="noopener">Open YouTube Playlist ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Controls -->
+    <section>
+      <div class="sec-head">
+        <h2>Week-by-Week Notes &amp; Interactive Visualizers</h2>
+        <div class="pill-group">
+          <button id="view-cards" class="filter-btn active" type="button">Cards</button>
+          <button id="view-table" class="filter-btn" type="button">Table</button>
+        </div>
+      </div>
+
+      <div class="toolbar" style="margin-bottom:16px;">
+        <input id="search-box" class="search-input" type="search" placeholder="Search weeks, topics, or procedures (e.g. binning, isKey, insertion sort, DFS)…" aria-label="Search weeks" />
+        <div class="pill-group" id="filter-pills">
+          <button class="filter-btn active" data-filter="all" type="button">All (11)</button>
+          <button class="filter-btn" data-filter="q1" type="button">Quiz 1 (W1–W4)</button>
+          <button class="filter-btn" data-filter="q2" type="button">Quiz 2 (W5–W8)</button>
+          <button class="filter-btn" data-filter="et" type="button">End Term (W9–W11)</button>
+        </div>
+      </div>
+
+      <div id="weeks-container"></div>
+    </section>
+
+    <footer class="site-footer">
+      <p>
+        <a href="https://github.com/shrikrishna97/Computational-Thinking" target="_blank" rel="noopener">Computational-Thinking</a>
+        is maintained by <a href="https://github.com/shrikrishna97" target="_blank" rel="noopener">Shri Krishna Pandey</a>
+        · Hosted on GitHub Pages
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    const weeksData = [
+      {
+        n: 1,
+        module: "q1",
+        moduleLabel: "Quiz 1 · Week 1",
+        title: "Datasets, Variables, Filtering & Datatypes",
+        desc: "Card piles to tabular datasets, iterators, compound filtering conditions, basic flowcharts, data sanity, and subtypes.",
+        tags: ["Dataset", "Variables", "Filtering", "Datatypes"],
+        notes: "Week-1/Basics.html",
+        viz: "Week-1/visualizer.html",
+        videos: [
+          { title: "W1_L1: Introduction to datasets", url: "https://www.youtube.com/watch?v=XIjuHQmSWX0" },
+          { title: "W1_L2: Variables, iterators and filtering", url: "https://www.youtube.com/watch?v=3pzUPDqS5PM" },
+          { title: "W1_L4: Introduction to flowcharts", url: "https://www.youtube.com/watch?v=k_weML2UGQU" },
+          { title: "W1_L7: Introduction to datatypes", url: "https://www.youtube.com/watch?v=rJeAvKXNiDQ" }
+        ]
+      },
+      {
+        n: 2,
+        module: "q1",
+        moduleLabel: "Quiz 1 · Week 2",
+        title: "Flowcharts to Pseudocode",
+        desc: "Conditional termination, single-iteration max/min, frequency counts, and translating flowcharts into structured pseudocode.",
+        tags: ["Flowcharts", "Pseudocode", "Single Iteration", "Max"],
+        notes: "Week-2/FlowchartToPseudocode.html",
+        viz: "Week-2/visualizer.html",
+        videos: [
+          { title: "W2_L1: Conditional termination in iteration", url: "https://www.youtube.com/watch?v=7HidfIykEBY" },
+          { title: "W2_L8: Flowchart for max marks", url: "https://www.youtube.com/watch?v=AtDyd2hOWdU" },
+          { title: "W2_L9: Introduction to pseudocodes", url: "https://www.youtube.com/watch?v=lBu6E2wpXXE" },
+          { title: "W2_L10: Pseudocode for iteration with filtering", url: "https://www.youtube.com/watch?v=eHcHSFcT_Hc" }
+        ]
+      },
+      {
+        n: 3,
+        module: "q1",
+        moduleLabel: "Quiz 1 · Week 3",
+        title: "Procedures, Parameters & Side Effects",
+        desc: "Multi-table relational design, writing reusable procedures, interface vs implementation, and side effects on tables.",
+        tags: ["Procedures", "Parameters", "Side Effects", "Interface"],
+        notes: "Week-3/ProceduresAndSideEffects.html",
+        viz: "Week-3/visualizer.html",
+        videos: [
+          { title: "W3_L1: Presentation of datasets as a table", url: "https://www.youtube.com/watch?v=Mc22y3If29w" },
+          { title: "W3_L4: Three prizes problem", url: "https://www.youtube.com/watch?v=y639yrZhUgk" },
+          { title: "W3_L6: Pseudocode for procedures (Part 1)", url: "https://www.youtube.com/watch?v=tfHzvXZ55v0" },
+          { title: "W3_L9: Side effects of procedures", url: "https://www.youtube.com/watch?v=X9T_0sEUAwE" }
+        ]
+      },
+      {
+        n: 4,
+        module: "q1",
+        moduleLabel: "Quiz 1 · Week 4",
+        title: "Nested Iterations & Binning",
+        desc: "Comparing nested loops with binning to slash pairwise comparisons in Birthday Paradox and matching problems.",
+        tags: ["Nested Loops", "Binning", "Comparisons", "Birthday Paradox"],
+        notes: "Week-4/Binning.html",
+        viz: "Week-4/visualizer.html",
+        videos: [
+          { title: "W4_L1: Birthday paradox (Naive approach)", url: "https://www.youtube.com/watch?v=yRY1h-IIPzg" },
+          { title: "W4_L2: Birthday paradox (Using binning)", url: "https://www.youtube.com/watch?v=bE7dE1wKm24" },
+          { title: "W4_L3: Reducing number of comparisons", url: "https://www.youtube.com/watch?v=6G9aP_PR3s8" },
+          { title: "W4_L4: Concept of binning", url: "https://www.youtube.com/watch?v=IA8e3p41g6Y" }
+        ]
+      },
+      {
+        n: 5,
+        module: "q2",
+        moduleLabel: "Quiz 2 · Week 5",
+        title: "Introducing Lists & List Operations",
+        desc: "List construction (++), foreach iteration, finding common elements, and standard functions (first, last, rest, init, length, member).",
+        tags: ["Lists", "foreach", "first/rest/init", "member"],
+        notes: "Week-5/ListAndCollection.html",
+        viz: "Week-5/visualizer.html",
+        videos: []
+      },
+      {
+        n: 6,
+        module: "q2",
+        moduleLabel: "Quiz 2 · Week 6",
+        title: "Lists: Sorting & Hypothesis Testing",
+        desc: "SortedListInsert, Insertion Sort invariant, quartile-based grade assignment, and testing Maths vs Physics correlation.",
+        tags: ["Insertion Sort", "SortedListInsert", "Quartiles", "Hypothesis"],
+        notes: "Week-6/ListAndSorting.html",
+        viz: "Week-6/visualizer.html",
+        videos: []
+      },
+      {
+        n: 7,
+        module: "q2",
+        moduleLabel: "Quiz 2 · Week 7",
+        title: "Introducing Dictionaries",
+        desc: "Key-value random access, keys(d), the isKey(d, k) accumulator pattern, customer bills, birthday binning, and pronoun matching.",
+        tags: ["Dictionaries", "keys(d)", "isKey(d, k)", "Accumulator"],
+        notes: "Week-7/IntroToDictionary.html",
+        viz: "Week-7/visualizer.html",
+        videos: []
+      },
+      {
+        n: 8,
+        module: "q2",
+        moduleLabel: "Quiz 2 · Week 8",
+        title: "Side Effects in Lists & Dictionaries",
+        desc: "Aliasing bugs in FindOverlap2, creating safe local copies, and in-place vs pure key removal with removeKey(d, k).",
+        tags: ["Aliasing", "Mutation", "removeKey", "Pure Functions"],
+        notes: "Week-8/SideEffects.html",
+        viz: "Week-8/visualizer.html",
+        videos: []
+      },
+      {
+        n: 9,
+        module: "et",
+        moduleLabel: "End Term · Week 9",
+        title: "Matrices & Graphs",
+        desc: "Nested dictionaries as 2D matrices, row/column iteration, mentoring graphs (10–20 diff), study pairing, popularity, and similarity graphs.",
+        tags: ["Matrices", "CreateMatrix", "Mentoring Graph", "Similarity"],
+        notes: "Week-9/MatricesAndGraphs.html",
+        viz: "Week-9/visualizer.html",
+        videos: []
+      },
+      {
+        n: 10,
+        module: "et",
+        moduleLabel: "End Term · Week 10",
+        title: "Graphs: Routes, Paths & Edge-Labelled Graphs",
+        desc: "DirectRoutes, OneHop vs WithinOneHop, WithinTwoHops, OneMoreHop (transitive closure), LabelledDirectRoutes, and shortest path distances.",
+        tags: ["Transitive Closure", "OneMoreHop", "Edge Labels", "Shortest Path"],
+        notes: "Week-10/TrainsAndGraphs.html",
+        viz: "Week-10/week10_graphs_visualizer.html",
+        videos: []
+      },
+      {
+        n: 11,
+        module: "et",
+        moduleLabel: "End Term · Week 11",
+        title: "Recursion, BFS & DFS",
+        desc: "Base case & recursive step (Factorial, Listsum), Queue-based BFS (FIFO), Stack-based & recursive DFS (LIFO), and visited tracking.",
+        tags: ["Recursion", "BFS (Queue)", "DFS (Stack)", "visited"],
+        notes: "Week-11/DFS_Recursion.html",
+        viz: "Week-11/visualizer.html",
+        videos: []
+      }
+    ];
+
+    const state = {
+      filter: "all",
+      query: "",
+      view: "cards"
+    };
+
+    const doneKey = "ct-reviewed-weeks";
+    function getDone() {
+      try { return JSON.parse(localStorage.getItem(doneKey) || "[]"); } catch { return []; }
+    }
+    function toggleDone(weekNum) {
+      const list = getDone();
+      const idx = list.indexOf(weekNum);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(weekNum);
+      localStorage.setItem(doneKey, JSON.stringify(list));
+      render();
+    }
+
+    // Theme
+    const savedTheme = localStorage.getItem("ct-theme");
+    if (savedTheme === "dark" || (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.classList.add("dark");
+    }
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      localStorage.setItem("ct-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+    });
+
+    function updateProgress(doneList) {
+      const count = doneList.length;
+      document.getElementById("progress-label").textContent = `${count} / ${weeksData.length} Weeks Reviewed`;
+      document.getElementById("progress-fill").style.width = `${(count / weeksData.length) * 100}%`;
+    }
+
+    function filteredWeeks() {
+      const q = state.query.trim().toLowerCase();
+      return weeksData.filter(w => {
+        if (state.filter !== "all" && w.module !== state.filter) return false;
+        if (!q) return true;
+        const hay = `${w.n} week ${w.n} ${w.title} ${w.desc} ${w.tags.join(" ")}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function render() {
+      const doneList = getDone();
+      updateProgress(doneList);
+
+      const list = filteredWeeks();
+      const wrap = document.getElementById("weeks-container");
+
+      if (list.length === 0) {
+        wrap.innerHTML = `<div class="progress-card"><span class="muted">No weeks matched "<strong>${state.query}</strong>". Try clearing the search or switching filters.</span></div>`;
+        return;
+      }
+
+      if (state.view === "table") {
+        wrap.innerHTML = `<div class="table-card"><table>
+          <thead><tr>
+            <th>Week</th>
+            <th>Topic</th>
+            <th>Notes</th>
+            <th>Visualizer</th>
+            <th>Status</th>
+          </tr></thead>
+          <tbody>
+            ${list.map(w => {
+              const isDone = doneList.includes(w.n);
+              return `<tr>
+                <td><strong>Week ${w.n}</strong></td>
+                <td><div><strong>${w.title}</strong></div><div class="muted">${w.tags.join(" · ")}</div></td>
+                <td><a class="inline-link" href="${w.notes}">Read Notes</a></td>
+                <td><a class="inline-link" href="${w.viz}">▶ Visualizer</a></td>
+                <td><button class="check-btn ${isDone ? "done" : ""}" data-done="${w.n}" type="button">${isDone ? "✓ Reviewed" : "Mark Done"}</button></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table></div>`;
+      } else {
+        wrap.innerHTML = `<div class="weeks-grid">${list.map(w => {
+          const isDone = doneList.includes(w.n);
+          const modClass = w.module === "q1" ? "mod-q1" : w.module === "q2" ? "mod-q2" : "mod-et";
+          return `<article class="week-card ${isDone ? "is-done" : ""}">
+            <div>
+              <div class="week-top">
+                <span class="week-badge ${modClass}">${w.moduleLabel}</span>
+                <button class="check-btn ${isDone ? "done" : ""}" data-done="${w.n}" type="button">${isDone ? "✓ Reviewed" : "Mark Done"}</button>
+              </div>
+              <h3 class="week-title">${w.title}</h3>
+              <p class="week-desc">${w.desc}</p>
+              <div class="tags">${w.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+            </div>
+            <div>
+              <div class="card-actions">
+                <a class="btn-link" href="${w.notes}">📄 Read Notes</a>
+                <a class="btn-link viz" href="${w.viz}">▶ Visualizer</a>
+              </div>
+              ${w.videos.length ? `<details class="videos-box">
+                <summary>Lecture Videos (${w.videos.length})</summary>
+                <ul>${w.videos.map(v => `<li><a href="${v.url}" target="_blank" rel="noopener">▶ ${v.title}</a></li>`).join("")}</ul>
+              </details>` : ""}
+            </div>
+          </article>`;
+        }).join("")}</div>`;
+      }
+
+      wrap.querySelectorAll("[data-done]").forEach(btn => {
+        btn.addEventListener("click", () => toggleDone(Number(btn.dataset.done)));
+      });
+    }
+
+    document.getElementById("search-box").addEventListener("input", e => {
+      state.query = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll("#filter-pills [data-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll("#filter-pills [data-filter]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+    });
+
+    document.getElementById("view-cards").addEventListener("click", () => {
+      state.view = "cards";
+      document.getElementById("view-cards").classList.add("active");
+      document.getElementById("view-table").classList.remove("active");
+      render();
+    });
+
+    document.getElementById("view-table").addEventListener("click", () => {
+      state.view = "table";
+      document.getElementById("view-table").classList.add("active");
+      document.getElementById("view-cards").classList.remove("active");
+      render();
+    });
+
+    document.getElementById("reset-progress").addEventListener("click", () => {
+      localStorage.removeItem(doneKey);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

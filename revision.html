@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Revision Sessions · Computational Thinking</title>
+  <link rel="stylesheet" href="assets/css/visualizer.css" />
+  <style>
+    .rev-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .rev-topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rev-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .opt-btn:hover { border-color: var(--primary); }
+    .opt-btn.correct { background: var(--success-tint); border-color: var(--success); color: var(--success); font-weight: 600; }
+    .opt-btn.wrong { background: var(--danger-tint); border-color: var(--danger); color: var(--danger); }
+  </style>
+</head>
+<body>
+  <header class="rev-topbar">
+    <div class="rev-topbar-inner">
+      <div class="viz-nav-group">
+        <a class="btn" href="index.html">← CT Portal</a>
+        <span class="badge info">Revision Sessions</span>
+      </div>
+      <div class="viz-nav-group">
+        <a class="btn btn-sm" href="Quiz1-Revision.html">Quiz 1 (W1–4)</a>
+        <a class="btn btn-sm" href="Quiz2-Revision.html">Quiz 2 (W5–8)</a>
+        <a class="btn btn-sm" href="EndTerm-Revision.html">End Term (W9–11)</a>
+        <a class="btn btn-sm" href="Practice.html">Practice Set</a>
+        <button id="theme-btn" class="btn btn-sm" type="button">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="viz-container">
+    <header class="viz-header">
+      <div>
+        <h1>CT Revision Sessions &amp; Self-Check</h1>
+        <p>Review condensed quick notes for Quiz 1, Quiz 2, and End Term, solve practice questions, and test your understanding interactively.</p>
+      </div>
+    </header>
+
+    <section class="rev-grid">
+      <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <span class="badge info">Weeks 1 – 4</span>
+          <h2 style="margin:8px 0 4px;font-size:16px;">Quiz 1 Revision Session</h2>
+          <p class="muted" style="margin:0;">Datasets, variables, iterators, flowcharts to pseudocode, procedures, side effects, and binning comparison reduction.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn primary" href="Quiz1-Revision.html">Open Quick Notes</a>
+          <a class="btn" href="https://seek.onlinedegree.iitm.ac.in/courses/ns_26t3_cs1001/outline?id=400" target="_blank" rel="noopener">Mock Quiz 1 ↗</a>
+        </div>
+      </article>
+
+      <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <span class="badge info">Weeks 5 – 8</span>
+          <h2 style="margin:8px 0 4px;font-size:16px;">Quiz 2 Revision Session</h2>
+          <p class="muted" style="margin:0;">Lists (`++`, `first`/`rest`/`init`), Insertion Sort invariant, hypothesis testing, dictionaries (`isKey`), and aliasing side effects.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn primary" href="Quiz2-Revision.html">Open Quick Notes</a>
+          <a class="btn" href="https://seek.onlinedegree.iitm.ac.in/courses/ns_26t3_cs1001/outline?id=402" target="_blank" rel="noopener">Mock Quiz 2 ↗</a>
+        </div>
+      </article>
+
+      <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <span class="badge warn">Weeks 9 – 11</span>
+          <h2 style="margin:8px 0 4px;font-size:16px;">End Term Revision Session</h2>
+          <p class="muted" style="margin:0;">Nested-dict matrices, mentoring &amp; similarity graphs, transitive closure (`OneMoreHop`), edge-labelled graphs, recursion, BFS &amp; DFS.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn primary" href="EndTerm-Revision.html">Open Quick Notes</a>
+          <a class="btn" href="Practice.html">Graph Practice Set</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <h2>Interactive Revision Self-Check</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-sm active" data-qfilter="all" type="button">All Topics</button>
+          <button class="btn btn-sm" data-qfilter="q1" type="button">Quiz 1 (W1–4)</button>
+          <button class="btn btn-sm" data-qfilter="q2" type="button">Quiz 2 (W5–8)</button>
+          <button class="btn btn-sm" data-qfilter="et" type="button">End Term (W9–11)</button>
+          <span id="score-badge" class="badge ok">Score: 0 / 0</span>
+        </div>
+      </div>
+
+      <div id="quiz-wrap" style="display:flex;flex-direction:column;gap:14px;"></div>
+    </section>
+  </main>
+
+  <script>
+    const savedTheme = localStorage.getItem("ct-theme");
+    if (savedTheme === "dark" || (!savedTheme && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.documentElement.classList.add("dark");
+    }
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      localStorage.setItem("ct-theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+    });
+
+    const questions = [
+      {
+        mod: "q1",
+        tag: "Week 3 · Side Effects",
+        q: "If a procedure reads all rows from Table 1 into Table 2 and never moves them back, what happens when a second procedure tries to read Table 1?",
+        opts: [
+          "It reads the original Table 1 again from the start.",
+          "It finds Table 1 empty because of the side effect from the first procedure.",
+          "It automatically skips Table 1 and reads Table 2 instead."
+        ],
+        ans: 1,
+        exp: "Moving cards from Table 1 to Table 2 mutates Table 1 unless restored (or passed safely).",
+        link: "Week-3/visualizer.html"
+      },
+      {
+        mod: "q1",
+        tag: "Week 4 · Binning",
+        q: "Why does binning dramatically reduce comparisons in the Birthday Paradox compared to nested loops?",
+        opts: [
+          "It sorts the students alphabetically first.",
+          "It only compares pairs of elements that fall inside the same bin (e.g. same birth month).",
+          "It deletes duplicate birthdays before comparing."
+        ],
+        ans: 1,
+        exp: "Splitting N items into B equal bins reduces comparisons roughly by a factor of B.",
+        link: "Week-4/visualizer.html"
+      },
+      {
+        mod: "q2",
+        tag: "Week 5 · List Functions",
+        q: "For l = [10, 20, 30, 40], what does init(rest(l)) evaluate to?",
+        opts: [
+          "[20, 30]",
+          "[10, 20, 30]",
+          "[20, 30, 40]"
+        ],
+        ans: 0,
+        exp: "rest(l) drops the first element → [20, 30, 40]; then init() drops the last element → [20, 30].",
+        link: "Week-5/visualizer.html"
+      },
+      {
+        mod: "q2",
+        tag: "Week 7 · Dictionaries",
+        q: "Why do we check isKey(d, k) before running d[k] = d[k] + score?",
+        opts: [
+          "Because d[k] raises an error / is undefined if key k does not exist yet.",
+          "Because isKey sorts the dictionary keys in ascending order.",
+          "Because dictionaries only allow integer keys."
+        ],
+        ans: 0,
+        exp: "You must initialize d[k] = score the first time a key is seen, and accumulate only when isKey(d, k) is True.",
+        link: "Week-7/visualizer.html"
+      },
+      {
+        mod: "et",
+        tag: "Week 9 · Graphs",
+        q: "In CreateSimilarityGraph(m1, m2, m3), why do we use abs(marks[i] - marks[j]) <= 10 instead of marks[i] - marks[j] <= 10?",
+        opts: [
+          "To make the graph directed.",
+          "Because similarity is symmetric in both directions (if A is similar to B, B is similar to A).",
+          "To avoid counting self-loops."
+        ],
+        ans: 1,
+        exp: "Without abs(), if i scored 50 marks less than j, i - j = -50 <= 10 would falsely mark them similar.",
+        link: "Week-9/visualizer.html"
+      },
+      {
+        mod: "et",
+        tag: "Week 10 · Transitive Closure",
+        q: "In an N-node graph, why do we stop repeating OneMoreHop at paths of length N - 1?",
+        opts: [
+          "Any path with N or more edges must revisit at least one node (forming an unnecessary loop).",
+          "Matrices cannot store numbers larger than N - 1.",
+          "OneMoreHop only works for even values of N."
+        ],
+        ans: 0,
+        exp: "A simple path across at most N distinct vertices has at most N - 1 edges.",
+        link: "Week-10/week10_graphs_visualizer.html"
+      },
+      {
+        mod: "et",
+        tag: "Week 11 · BFS & DFS",
+        q: "Which data structure matches Breadth First Search (BFS) vs Depth First Search (DFS)?",
+        opts: [
+          "BFS uses a Stack (LIFO); DFS uses a Queue (FIFO).",
+          "BFS uses a Queue (FIFO); DFS uses a Stack (LIFO) / Recursion.",
+          "Both BFS and DFS use a Queue."
+        ],
+        ans: 1,
+        exp: "BFS visits level-by-level via a FIFO Queue; DFS explores deeply and backtracks via Recursion/Stack (LIFO).",
+        link: "Week-11/visualizer.html"
+      }
+    ];
+
+    let filter = "all";
+    const chosen = {};
+
+    function renderQuiz() {
+      const list = questions.map((item, idx) => ({ ...item, idx })).filter(x => filter === "all" || x.mod === filter);
+      let correctCount = 0, answeredCount = 0;
+      list.forEach(item => {
+        if (chosen[item.idx] !== undefined) {
+          answeredCount++;
+          if (chosen[item.idx] === item.ans) correctCount++;
+        }
+      });
+      document.getElementById("score-badge").textContent = `Score: ${correctCount} / ${list.length}`;
+
+      document.getElementById("quiz-wrap").innerHTML = list.map(item => {
+        const pick = chosen[item.idx];
+        return `<div class="trace-box" style="background:var(--bg);">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <span class="badge info">${item.tag}</span>
+            <a class="btn btn-sm" href="${item.link}">▶ Open Related Visualizer</a>
+          </div>
+          <p style="margin:6px 0 10px;font-weight:600;">${item.q}</p>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${item.opts.map((opt, oi) => {
+              let cls = "opt-btn";
+              if (pick !== undefined) {
+                if (oi === item.ans) cls += " correct";
+                else if (oi === pick) cls += " wrong";
+              }
+              return `<button type="button" class="${cls}" data-q="${item.idx}" data-o="${oi}">${opt}</button>`;
+            }).join("")}
+          </div>
+          ${pick !== undefined ? `<div class="muted" style="margin-top:8px;"><strong>Explanation:</strong> ${item.exp}</div>` : ""}
+        </div>`;
+      }).join("");
+
+      document.querySelectorAll("[data-q]").forEach(btn => btn.addEventListener("click", () => {
+        chosen[Number(btn.dataset.q)] = Number(btn.dataset.o);
+        renderQuiz();
+      }));
+    }
+
+    document.querySelectorAll("[data-qfilter]").forEach(b => b.addEventListener("click", () => {
+      filter = b.dataset.qfilter;
+      document.querySelectorAll("[data-qfilter]").forEach(x => x.classList.toggle("active", x.dataset.qfilter === filter));
+      renderQuiz();
+    }));
+
+    renderQuiz();
+  </script>
+</body>
+</html>

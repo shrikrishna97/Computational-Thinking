@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 2 Visualizer · Flowcharts to Pseudocode</title>
+  <link rel="stylesheet" href="../assets/css/visualizer.css" />
+</head>
+<body>
+  <main class="viz-container">
+    <header class="viz-header">
+      <div>
+        <h1>Week 2: Flowcharts ↔ Pseudocode (Single-Iteration Max)</h1>
+        <p>Step through finding the maximum Mathematics mark and watch the active flowchart block and pseudocode line stay in sync.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-step" class="btn primary" type="button">Step Forward</button>
+        <button id="btn-auto" class="btn" type="button">Auto Play</button>
+        <button id="btn-reset" class="btn" type="button">Reset</button>
+      </div>
+    </header>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="sec-head">
+          <h2>Flowchart</h2>
+          <span id="fc-status" class="badge info">Ready</span>
+        </div>
+        <div style="display:flex;justify-content:center;overflow-x:auto;">
+          <svg viewBox="0 0 340 420" style="width:100%;max-width:340px;height:auto;">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+              </marker>
+            </defs>
+            <line x1="170" y1="44" x2="170" y2="68" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arr)" />
+            <line x1="170" y1="104" x2="170" y2="128" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arr)" />
+            <line x1="170" y1="184" x2="170" y2="210" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arr)" />
+            <line x1="170" y1="246" x2="170" y2="270" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arr)" />
+            <!-- Yes/No branches -->
+            <line x1="230" y1="298" x2="280" y2="298" stroke="var(--muted)" stroke-width="1.6" />
+            <line x1="280" y1="298" x2="280" y2="352" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arr)" />
+            <line x1="170" y1="326" x2="170" y2="386" stroke="var(--muted)" stroke-width="1.6" />
+            <line x1="170" y1="386" x2="280" y2="386" stroke="var(--muted)" stroke-width="1.6" />
+            <line x1="280" y1="386" x2="280" y2="372" stroke="var(--muted)" stroke-width="1.6" />
+            <!-- Loop back -->
+            <path d="M 110 156 L 32 156 L 32 398 L 280 398 L 280 388" fill="none" stroke="var(--muted)" stroke-width="1.6" />
+            <line x1="32" y1="156" x2="108" y2="156" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arr)" />
+            <!-- End branch -->
+            <line x1="230" y1="156" x2="286" y2="156" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#arr)" />
+
+            <g id="node-start"></g>
+            <g id="node-init"></g>
+            <g id="node-loop"></g>
+            <g id="node-read"></g>
+            <g id="node-cond"></g>
+            <g id="node-update"></g>
+            <g id="node-end"></g>
+            <text x="176" y="201" font-size="12" fill="var(--success)">Yes</text>
+            <text x="242" y="148" font-size="12" fill="var(--danger)">No</text>
+            <text x="242" y="291" font-size="12" fill="var(--success)">Yes</text>
+            <text x="176" y="346" font-size="12" fill="var(--muted)">No</text>
+          </svg>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div class="sec-head">
+            <h2>Synced Pseudocode</h2>
+            <span class="muted">Active line highlighted</span>
+          </div>
+          <pre id="code-view" class="code-box"></pre>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <h2>Live Variables &amp; Cards</h2>
+          </div>
+          <div class="chip-list" style="margin-bottom:10px;">
+            <span class="chip">max = <strong id="v-max">0</strong></span>
+            <span class="chip">current X = <strong id="v-cur">—</strong></span>
+            <span class="chip">remaining = <strong id="v-rem">5</strong></span>
+          </div>
+          <div id="cards-chips" class="chip-list" style="margin-bottom:10px;"></div>
+          <div id="step-msg" class="trace-box">Click <strong>Step Forward</strong> to begin execution.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/viz-shell.js"></script>
+  <script>
+    initVizShell(2);
+    const cards = [
+      { name: "Kavya", m: 64 },
+      { name: "Siddharth", m: 44 },
+      { name: "Ananya", m: 78 },
+      { name: "Rahul", m: 82 },
+      { name: "Meera", m: 71 }
+    ];
+
+    const lines = [
+      "max = 0",
+      "while (Table 1 has more rows) {",
+      "    Read the first row X in Table 1",
+      "    if (X.Mathematics > max) {",
+      "        max = X.Mathematics",
+      "    }",
+      "    Move X to Table 2",
+      "}"
+    ];
+
+    let phase = "init", idx = 0, maxVal = 0, cur = null, timer = null, msg = "Click <strong>Step Forward</strong> to begin execution.";
+
+    function drawBox(id, type, x, y, w, h, label, active) {
+      const g = document.getElementById(id);
+      const fill = active ? "var(--primary-tint)" : "var(--card)";
+      const stroke = active ? "var(--primary)" : "var(--border)";
+      const sw = active ? 2.6 : 1.5;
+      let shape = "";
+      if (type === "oval") shape = `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />`;
+      else if (type === "rect") shape = `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />`;
+      else shape = `<polygon points="${x},${y-h/2} ${x+w/2},${y} ${x},${y+h/2} ${x-w/2},${y}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />`;
+      g.innerHTML = shape + `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" fill="var(--fg)" font-weight="${active?700:500}">${label}</text>`;
+    }
+
+    function step() {
+      if (phase === "done") return;
+      if (phase === "init") {
+        maxVal = 0; cur = null; idx = 0;
+        msg = "Initialized <span class='mono'>max = 0</span>. Entering while loop.";
+        phase = "loop";
+      } else if (phase === "loop") {
+        if (idx < cards.length) {
+          msg = `Table 1 still has ${cards.length - idx} card(s). Condition TRUE → read next card.`;
+          phase = "read";
+        } else {
+          msg = `Table 1 is empty. Loop terminates! Final <span class='mono'>max = ${maxVal}</span>.`;
+          phase = "done";
+          stopAuto();
+        }
+      } else if (phase === "read") {
+        cur = cards[idx];
+        msg = `Read <span class='mono'>X = ${cur.name} (${cur.m})</span>. Check if <span class='mono'>${cur.m} > ${maxVal}</span>.`;
+        phase = "cond";
+      } else if (phase === "cond") {
+        if (cur.m > maxVal) {
+          msg = `<span class='mono'>${cur.m} > ${maxVal}</span> is TRUE → update <span class='mono'>max</span>.`;
+          phase = "update";
+        } else {
+          msg = `<span class='mono'>${cur.m} > ${maxVal}</span> is FALSE → keep <span class='mono'>max = ${maxVal}</span> and move X to Table 2.`;
+          idx++;
+          phase = "loop";
+        }
+      } else if (phase === "update") {
+        maxVal = cur.m;
+        msg = `Updated <span class='mono'>max = ${maxVal}</span> and moved ${cur.name} to Table 2.`;
+        idx++;
+        phase = "loop";
+      }
+      render();
+    }
+
+    function stopAuto() {
+      if (timer) { clearInterval(timer); timer = null; }
+      document.getElementById("btn-auto").textContent = "Auto Play";
+    }
+
+    function render() {
+      const hlLine = phase === "init" ? 0 : phase === "loop" ? 1 : phase === "read" ? 2 : phase === "cond" ? 3 : phase === "update" ? 4 : -1;
+      document.getElementById("code-view").innerHTML = lines.map((l, i) =>
+        `<span class="code-line ${i === hlLine ? "hl" : ""}">${l}</span>`
+      ).join("");
+
+      drawBox("node-start", "oval", 170, 26, 90, 32, "Start", false);
+      drawBox("node-init", "rect", 170, 86, 110, 34, "max = 0", phase === "init");
+      drawBox("node-loop", "diamond", 170, 156, 120, 54, "More cards?", phase === "loop");
+      drawBox("node-read", "rect", 170, 228, 120, 34, "Pick card X", phase === "read");
+      drawBox("node-cond", "diamond", 170, 298, 120, 54, "X.Math > max?", phase === "cond");
+      drawBox("node-update", "rect", 280, 370, 108, 34, "max = X.Math", phase === "update");
+      drawBox("node-end", "oval", 312, 156, 54, 32, "End", phase === "done");
+
+      document.getElementById("fc-status").textContent = phase === "done" ? "Completed" : `Phase: ${phase}`;
+      document.getElementById("v-max").textContent = maxVal;
+      document.getElementById("v-cur").textContent = cur ? `${cur.name} (${cur.m})` : "—";
+      document.getElementById("v-rem").textContent = cards.length - idx;
+      document.getElementById("step-msg").innerHTML = msg;
+      document.getElementById("btn-step").disabled = phase === "done";
+
+      document.getElementById("cards-chips").innerHTML = cards.map((c, i) =>
+        `<span class="chip ${i === idx && cur === c ? "hl" : i < idx ? "ok" : ""}">${c.name}: ${c.m}</span>`
+      ).join("");
+    }
+
+    document.getElementById("btn-step").addEventListener("click", step);
+    document.getElementById("btn-auto").addEventListener("click", () => {
+      if (timer) { stopAuto(); return; }
+      document.getElementById("btn-auto").textContent = "Pause";
+      timer = setInterval(() => { if (phase === "done") stopAuto(); else step(); }, 850);
+    });
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      stopAuto();
+      phase = "init"; idx = 0; maxVal = 0; cur = null;
+      msg = "Click <strong>Step Forward</strong> to begin execution.";
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>

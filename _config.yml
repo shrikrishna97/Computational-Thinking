@@ -1,0 +1,18 @@
+title: Computational Thinking
+description: IIT Madras BS Degree (Foundation Level) — Live Session Notes, Revision Guides & Interactive Visualizers
+baseurl: "/Computational-Thinking"
+url: "https://shrikrishna97.github.io"
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: "default"
+
+exclude:
+  - LICENSE
+  - README.md

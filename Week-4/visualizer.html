@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 4 Visualizer · Nested Iterations vs Binning</title>
+  <link rel="stylesheet" href="../assets/css/visualizer.css" />
+</head>
+<body>
+  <main class="viz-container">
+    <header class="viz-header">
+      <div>
+        <h1>Week 4: Nested Iterations vs Binning (Comparison Reduction)</h1>
+        <p>See why grouping elements into bins dramatically reduces pairwise comparisons in problems like the Birthday Paradox.</p>
+      </div>
+    </header>
+
+    <section class="card" style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;">
+      <label class="mono" style="display:flex;align-items:center;gap:10px;">
+        Elements (N): <strong id="n-val">12</strong>
+        <input id="n-range" type="range" min="4" max="30" value="12" />
+      </label>
+      <label class="mono" style="display:flex;align-items:center;gap:10px;">
+        Number of Bins (B): <strong id="b-val">4</strong>
+        <input id="b-range" type="range" min="1" max="12" value="4" />
+      </label>
+      <div class="chip-list">
+        <span class="chip bad">Without Binning: <strong id="c-naive">66</strong></span>
+        <span class="chip ok">With Binning: <strong id="c-bin">12</strong></span>
+        <span class="chip hl">Reduction: <strong id="c-factor">5.5×</strong></span>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="sec-head">
+          <h2>Naive Nested Iterations (Compare All Pairs)</h2>
+          <span class="badge bad">N × (N − 1) / 2</span>
+        </div>
+        <div id="naive-grid" style="overflow-x:auto;"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <h2>With Binning (Compare Only Within Each Bin)</h2>
+          <span class="badge ok">Σ kᵢ × (kᵢ − 1) / 2</span>
+        </div>
+        <div id="bins-wrap" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/viz-shell.js"></script>
+  <script>
+    initVizShell(4);
+    function render() {
+      const N = Number(document.getElementById("n-range").value);
+      const B = Number(document.getElementById("b-range").value);
+      document.getElementById("n-val").textContent = N;
+      document.getElementById("b-val").textContent = B;
+
+      const naiveComps = (N * (N - 1)) / 2;
+      const bins = Array.from({ length: B }, (_, b) => {
+        const base = Math.floor(N / B);
+        const rem = N % B;
+        return base + (b < rem ? 1 : 0);
+      });
+      const binComps = bins.reduce((acc, k) => acc + (k * (k - 1)) / 2, 0);
+      const factor = binComps > 0 ? (naiveComps / binComps).toFixed(2) + "×" : "∞ (0 comparisons)";
+
+      document.getElementById("c-naive").textContent = naiveComps;
+      document.getElementById("c-bin").textContent = binComps;
+      document.getElementById("c-factor").textContent = factor;
+
+      // Render visual comparison matrix for N <= 16 else summary bar
+      if (N <= 16) {
+        let html = `<table class="mono" style="font-size:11px;"><thead><tr><th></th>`;
+        for (let j = 0; j < N; j++) html += `<th style="text-align:center;">${j+1}</th>`;
+        html += `</tr></thead><tbody>`;
+        for (let i = 0; i < N; i++) {
+          html += `<tr><th>${i+1}</th>`;
+          for (let j = 0; j < N; j++) {
+            const cmp = j > i;
+            html += `<td style="text-align:center;padding:3px;background:${cmp ? "var(--danger-tint)" : "transparent"};color:${cmp ? "var(--danger)" : "var(--muted)"};">${cmp ? "✓" : "·"}</td>`;
+          }
+          html += `</tr>`;
+        }
+        html += `</tbody></table>`;
+        document.getElementById("naive-grid").innerHTML = html;
+      } else {
+        document.getElementById("naive-grid").innerHTML = `<div class="trace-box">With <strong>${N}</strong> items, naive nested iterations perform <strong>${naiveComps}</strong> pairwise checks (every pair <span class="mono">(i, j)</span> with <span class="mono">i &lt; j</span>).</div>`;
+      }
+
+      document.getElementById("bins-wrap").innerHTML = bins.map((k, idx) => {
+        const c = (k * (k - 1)) / 2;
+        return `<div class="trace-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span><strong>Bin ${idx + 1}</strong>: ${k} element(s)</span>
+          <span class="mono badge ok">${c} comparison(s)</span>
+        </div>`;
+      }).join("");
+    }
+    document.getElementById("n-range").addEventListener("input", render);
+    document.getElementById("b-range").addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>

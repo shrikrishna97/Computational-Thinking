@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 10: Graphs, Hops &amp; Edge-Labelled Graphs</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --border-soft: #f1f5f9;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --primary-tint: rgba(37, 99, 235, 0.12);
+      --success: #16a34a;
+      --success-tint: rgba(22, 163, 74, 0.14);
+      --code-bg: #f1f5f9;
+      --code-fg: #1e293b;
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --border-soft: #1e293b;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-fg: #0b1120;
+      --primary-tint: rgba(96, 165, 250, 0.15);
+      --success: #4ade80;
+      --success-tint: rgba(74, 222, 128, 0.16);
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .viz-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .viz-topbar-inner {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .viz-nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .viz-topbar .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--primary-tint);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .viz-topbar a.btn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .viz-topbar .btn-sm { padding: 4px 10px; border-radius: 6px; }
+
+    .container {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 9999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--primary);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .btn:hover { border-color: var(--primary); }
+
+    .btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg);
+    }
+
+    .btn-k {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    .btn-k.active {
+      background: var(--success);
+      color: var(--primary-fg);
+      border-color: var(--success);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .controls-bar {
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .subcontrols {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .grid-trace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-trace { grid-template-columns: 7fr 5fr; }
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .muted { color: var(--muted); font-size: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      display: inline-block;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    svg {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      user-select: none;
+    }
+
+    .caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 10px 0 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 8px;
+    }
+
+    th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+
+    td.matrix-cell {
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      cursor: pointer;
+      transition: background-color 0.12s;
+    }
+
+    td.matrix-cell:hover {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    td.cell-selected {
+      box-shadow: inset 0 0 0 2px var(--primary);
+      font-weight: 700;
+    }
+
+    td.cell-active {
+      background: var(--primary-tint);
+      font-weight: 600;
+    }
+
+    td.cell-new {
+      background: var(--success-tint);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    td.cell-empty {
+      color: var(--muted);
+    }
+
+    .trace-box {
+      font-size: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+
+    pre.code-box {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    .ok-text { color: var(--success); font-weight: 600; }
+    .row-highlight { background: var(--primary-tint); }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover { background: var(--bg); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Week 10 Interactive Visualizer — Graphs &amp; Edge Labels</h1>
+        <p>Explore multi-hop reachability, transitive closure, train-labelled edges, and shortest-path distances (<span class="mono">N = 5</span> stations).</p>
+      </div>
+      <div class="header-actions">
+        <span class="pill"><span class="dot"></span> Click any matrix cell <span class="mono">(i, j)</span> to trace</span>
+        <button id="theme-toggle" class="btn" type="button">Toggle Theme</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Visualization modes">
+      <button data-tab="hops" class="btn active">1. Hops &amp; Transitive Closure</button>
+      <button data-tab="trains" class="btn">2. Train-Labelled Graph</button>
+      <button data-tab="distance" class="btn">3. Distance-Labelled &amp; Shortest Path</button>
+    </nav>
+
+    <section class="card controls-bar">
+      <div id="subcontrols" class="subcontrols"></div>
+      <div id="mode-badge" class="mode-badge"></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="section-head">
+          <h2>Station Network Graph</h2>
+          <div class="legend">
+            <span class="legend-item"><span style="width:16px;height:2px;background:var(--muted);display:inline-block;"></span> Direct</span>
+            <span class="legend-item"><span style="width:16px;height:0;border-top:2px dashed var(--primary);display:inline-block;"></span> Selected / Multi-hop</span>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="graph-svg" viewBox="0 0 460 340" role="img" aria-label="Station graph diagram">
+            <defs>
+              <marker id="arrow-base" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+              </marker>
+              <marker id="arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+              </marker>
+              <marker id="arrow-success" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)" />
+              </marker>
+            </defs>
+            <g id="svg-edges"></g>
+            <g id="svg-highlight"></g>
+            <g id="svg-nodes"></g>
+          </svg>
+        </div>
+        <p id="graph-caption" class="caption"></p>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 id="matrix-title">Matrix</h2>
+          <span class="muted">Row = from (<span class="mono">i</span>), Col = to (<span class="mono">j</span>)</span>
+        </div>
+        <div id="matrix-container" class="table-wrap"></div>
+        <div id="matrix-legend" class="legend" style="margin-top:12px;padding-top:8px;border-top:1px solid var(--border-soft);"></div>
+      </section>
+    </div>
+
+    <div class="grid-trace">
+      <section class="card">
+        <div class="section-head">
+          <h2>Step-by-Step Trace for Selected Pair <span id="selected-pair-label" class="mono" style="color:var(--primary);"></span></h2>
+          <div id="k-controls" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div id="trace-summary" class="trace-box"></div>
+        <div id="k-table-wrap" class="table-wrap"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2 id="pseudo-title">Pseudocode</h2>
+          <span class="muted">Active procedure</span>
+        </div>
+        <pre id="pseudo-code" class="code-box"></pre>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Input Dataset: <span class="mono">trains</span> Nested Dictionary</h2>
+        <span class="muted">T101 &amp; T102 both connect KOL → VAR; VAR → KNP → NDL (786 km) is shorter than direct T206 (820 km).</span>
+      </div>
+      <div id="dataset-table" class="table-wrap"></div>
+    </section>
+  </div>
+
+  <script src="../assets/js/viz-shell.js"></script>
+  <script>
+    initVizShell(10);
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('ct-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    const stations = [
+      { id: 0, code: 'KOL', name: 'Kolkata',   x: 75,  y: 95  },
+      { id: 1, code: 'VAR', name: 'Varanasi',  x: 230, y: 50  },
+      { id: 2, code: 'KNP', name: 'Kanpur',    x: 385, y: 110 },
+      { id: 3, code: 'NDL', name: 'New Delhi', x: 335, y: 265 },
+      { id: 4, code: 'BKN', name: 'Bikaner',   x: 120, y: 265 }
+    ];
+
+    const trains = [
+      { id: 'T101', start: 0, end: 1, distance: 667 },
+      { id: 'T102', start: 0, end: 1, distance: 710 },
+      { id: 'T203', start: 1, end: 2, distance: 347 },
+      { id: 'T206', start: 1, end: 3, distance: 820 },
+      { id: 'T304', start: 2, end: 3, distance: 439 },
+      { id: 'T405', start: 3, end: 4, distance: 463 },
+      { id: 'T507', start: 4, end: 0, distance: 1453 }
+    ];
+
+    const N = stations.length;
+
+    function createZeroMatrix() {
+      return Array.from({ length: N }, () => Array(N).fill(0));
+    }
+
+    function computeDirect() {
+      const m = createZeroMatrix();
+      for (const t of trains) m[t.start][t.end] = 1;
+      return m;
+    }
+
+    function computeOneHopExact(direct) {
+      const m = createZeroMatrix();
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          for (let k = 0; k < N; k++) {
+            if (direct[i][k] === 1 && direct[k][j] === 1) m[i][j] = 1;
+          }
+        }
+      }
+      return m;
+    }
+
+    function computeOneMoreHop(direct, nhops) {
+      const m = createZeroMatrix();
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          m[i][j] = nhops[i][j];
+          for (let k = 0; k < N; k++) {
+            if (nhops[i][k] === 1 && direct[k][j] === 1) m[i][j] = 1;
+          }
+        }
+      }
+      return m;
+    }
+
+    function computeLabelledDirect() {
+      const m = Array.from({ length: N }, () => Array.from({ length: N }, () => ({})));
+      for (const t of trains) m[t.start][t.end][t.id] = true;
+      return m;
+    }
+
+    function computeDirectDistance() {
+      const m = createZeroMatrix();
+      for (const t of trains) {
+        if (m[t.start][t.end] === 0) m[t.start][t.end] = t.distance;
+        else m[t.start][t.end] = Math.min(m[t.start][t.end], t.distance);
+      }
+      return m;
+    }
+
+    function computeOneMoreHopDistance(directdist, nhopdist) {
+      const m = createZeroMatrix();
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          m[i][j] = nhopdist[i][j];
+          for (let k = 0; k < N; k++) {
+            if (nhopdist[i][k] > 0 && directdist[k][j] > 0) {
+              const newdist = nhopdist[i][k] + directdist[k][j];
+              if (m[i][j] > 0) m[i][j] = Math.min(newdist, m[i][j]);
+              else m[i][j] = newdist;
+            }
+          }
+        }
+      }
+      return m;
+    }
+
+    const directMat = computeDirect();
+    const oneHopExactMat = computeOneHopExact(directMat);
+    const within1Mat = computeOneMoreHop(directMat, directMat);
+    const within2Mat = computeOneMoreHop(directMat, within1Mat);
+    const within3Mat = computeOneMoreHop(directMat, within2Mat);
+    const within4Mat = computeOneMoreHop(directMat, within3Mat);
+
+    const labelledMat = computeLabelledDirect();
+
+    const directDistMat = computeDirectDistance();
+    const oneHopDistMat = computeOneMoreHopDistance(directDistMat, directDistMat);
+    const twoHopDistMat = computeOneMoreHopDistance(directDistMat, oneHopDistMat);
+    const threeHopDistMat = computeOneMoreHopDistance(directDistMat, twoHopDistMat);
+
+    const state = {
+      tab: 'hops',
+      hopMode: 'within1',
+      distMode: 'onehop',
+      selI: 0,
+      selJ: 2,
+      activeK: null
+    };
+
+    const hopConfigs = {
+      direct:  { label: '0 Hops (DirectRoutes)', mat: directMat, prev: null, badge: 'Paths of length 1', title: 'direct' },
+      exact1:  { label: 'Exact 1 Hop (OneHop)', mat: oneHopExactMat, prev: null, badge: 'Exactly 1 train change (2 edges)', title: 'onehop (exact)' },
+      within1: { label: 'At Most 1 Hop (WithinOneHop)', mat: within1Mat, prev: directMat, badge: 'direct + 1 hop (<= 2 edges)', title: 'onehop (within 1)' },
+      within2: { label: 'At Most 2 Hops (WithinTwoHops)', mat: within2Mat, prev: within1Mat, badge: '1 hop + direct (<= 3 edges)', title: 'twohops' },
+      within3: { label: 'At Most 3 Hops (N - 1 = 4 edges)', mat: within3Mat, prev: within2Mat, badge: 'Transitive closure complete!', title: '3-hops (N-1 edges)' },
+      within4: { label: 'At Most 4 Hops (Check Loops)', mat: within4Mat, prev: within3Mat, badge: 'No new pairs added (loops only)', title: '4-hops (redundant)' }
+    };
+
+    const distConfigs = {
+      direct:   { label: 'DirectDistance (0 Hops)', mat: directDistMat, prev: null, badge: 'min direct train distance', title: 'directdist' },
+      onehop:   { label: 'OneHopDistance (<= 1 Hop)', mat: oneHopDistMat, prev: directDistMat, badge: 'Compare direct vs via k', title: 'onehopdist' },
+      twohop:   { label: '2-Hop Distance (<= 2 Hops)', mat: twoHopDistMat, prev: oneHopDistMat, badge: 'Extend onehopdist + directdist', title: 'twohopdist' },
+      threehop: { label: 'Shortest Paths (N - 1 edges)', mat: threeHopDistMat, prev: twoHopDistMat, badge: 'All-pairs shortest paths', title: 'shortestdist' }
+    };
+
+    function getDirectTrains(i, j) {
+      return trains.filter(t => t.start === i && t.end === j);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.tab);
+      });
+    }
+
+    function renderSubcontrols() {
+      const wrap = document.getElementById('subcontrols');
+      const badge = document.getElementById('mode-badge');
+
+      if (state.tab === 'hops') {
+        wrap.innerHTML = Object.entries(hopConfigs).map(([key, cfg]) =>
+          `<button data-hop="${key}" class="btn btn-sm ${state.hopMode === key ? 'active' : ''}">${cfg.label}</button>`
+        ).join('');
+        badge.textContent = hopConfigs[state.hopMode].badge;
+        wrap.querySelectorAll('[data-hop]').forEach(b => b.addEventListener('click', () => {
+          state.hopMode = b.dataset.hop;
+          state.activeK = null;
+          renderAll();
+        }));
+      } else if (state.tab === 'trains') {
+        wrap.innerHTML = `<span class="muted">Each cell <span class="mono">direct[i][j]</span> is a dictionary of train keys instead of <span class="mono">0/1</span>. Click <span class="mono">KOL → VAR</span>.</span>`;
+        badge.textContent = 'Label = { trainID: True }';
+      } else {
+        wrap.innerHTML = Object.entries(distConfigs).map(([key, cfg]) =>
+          `<button data-dist="${key}" class="btn btn-sm ${state.distMode === key ? 'active' : ''}">${cfg.label}</button>`
+        ).join('');
+        badge.textContent = distConfigs[state.distMode].badge;
+        wrap.querySelectorAll('[data-dist]').forEach(b => b.addEventListener('click', () => {
+          state.distMode = b.dataset.dist;
+          state.activeK = null;
+          renderAll();
+        }));
+      }
+    }
+
+    function renderGraph() {
+      const edgesG = document.getElementById('svg-edges');
+      const hiG = document.getElementById('svg-highlight');
+      const nodesG = document.getElementById('svg-nodes');
+      const caption = document.getElementById('graph-caption');
+
+      const pairs = [];
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          const list = getDirectTrains(i, j);
+          if (list.length > 0) pairs.push({ i, j, list });
+        }
+      }
+
+      const r = 24;
+      edgesG.innerHTML = pairs.map(({ i, j, list }) => {
+        const a = stations[i], b = stations[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const ux = dx / dist, uy = dy / dist;
+        const x1 = a.x + ux * r, y1 = a.y + uy * r;
+        const x2 = b.x - ux * (r + 3), y2 = b.y - uy * (r + 3);
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const nx = -uy * 13, ny = ux * 13;
+
+        let label = '';
+        if (state.tab === 'trains') label = list.map(t => t.id).join(', ');
+        else if (state.tab === 'distance') label = `${Math.min(...list.map(t => t.distance))} km`;
+        else label = list.map(t => t.id).join('/');
+
+        const directAllowed = !(state.tab === 'hops' && state.hopMode === 'exact1');
+        const isDirectSelected = directAllowed && (i === state.selI && j === state.selJ);
+        const stroke = isDirectSelected ? 'var(--primary)' : 'var(--muted)';
+        const marker = isDirectSelected ? 'url(#arrow-active)' : 'url(#arrow-base)';
+        const sw = isDirectSelected ? '2.5' : '1.6';
+
+        return `
+          <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+                stroke="${stroke}" stroke-width="${sw}" marker-end="${marker}" opacity="0.85" />
+          <rect x="${(mx + nx - 28).toFixed(1)}" y="${(my + ny - 9).toFixed(1)}" width="56" height="17" rx="4"
+                fill="var(--card)" stroke="var(--border)" stroke-width="0.8" />
+          <text x="${(mx + nx).toFixed(1)}" y="${(my + ny + 3).toFixed(1)}" text-anchor="middle"
+                font-size="12" font-family="monospace" fill="var(--fg)">${escapeHtml(label)}</text>
+        `;
+      }).join('');
+
+      let hiHtml = '';
+      const i = state.selI, j = state.selJ;
+      const a = stations[i], b = stations[j];
+
+      if (state.activeK !== null && state.tab !== 'trains') {
+        const mid = stations[state.activeK];
+        const drawLeg = (from, to, color, markerId) => {
+          if (from.id === to.id) return '';
+          const dx = to.x - from.x, dy = to.y - from.y;
+          const d = Math.hypot(dx, dy);
+          const ux = dx / d, uy = dy / d;
+          const sx = from.x + ux * r, sy = from.y + uy * r;
+          const ex = to.x - ux * (r + 3), ey = to.y - uy * (r + 3);
+          const cx = (sx + ex) / 2 - uy * 26, cy = (sy + ey) / 2 + ux * 26;
+          return `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}"
+                        fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#${markerId})" />`;
+        };
+        hiHtml += drawLeg(a, mid, 'var(--primary)', 'arrow-active');
+        hiHtml += drawLeg(mid, b, 'var(--success)', 'arrow-success');
+      } else if (i !== j && getDirectTrains(i, j).length === 0) {
+        let reachable = false;
+        if (state.tab === 'hops') reachable = hopConfigs[state.hopMode].mat[i][j] === 1;
+        if (state.tab === 'distance') reachable = distConfigs[state.distMode].mat[i][j] > 0;
+        if (reachable) {
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const d = Math.hypot(dx, dy);
+          const ux = dx / d, uy = dy / d;
+          const sx = a.x + ux * r, sy = a.y + uy * r;
+          const ex = b.x - ux * (r + 3), ey = b.y - uy * (r + 3);
+          const cx = (sx + ex) / 2 - uy * 45, cy = (sy + ey) / 2 + ux * 45;
+          hiHtml = `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}"
+                          fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow-active)" />`;
+        }
+      }
+      hiG.innerHTML = hiHtml;
+
+      nodesG.innerHTML = stations.map(s => {
+        const isSrc = s.id === state.selI;
+        const isDst = s.id === state.selJ;
+        const isK = s.id === state.activeK;
+        let ring = 'var(--border)';
+        if (isSrc || isDst) ring = 'var(--primary)';
+        if (isK) ring = 'var(--success)';
+
+        const roleTag = isSrc && isDst ? 'i=j' : isSrc ? 'i' : isDst ? 'j' : isK ? 'k' : '';
+        return `
+          <g style="cursor:pointer;" data-node="${s.id}">
+            <circle cx="${s.x}" cy="${s.y}" r="${r}" fill="var(--card)" stroke="${ring}" stroke-width="${(isSrc || isDst || isK) ? 3 : 1.8}" />
+            <text x="${s.x}" y="${s.y - 1}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">${s.code}</text>
+            <text x="${s.x}" y="${s.y + 13}" text-anchor="middle" font-size="12" font-family="monospace" fill="var(--muted)">${s.id}</text>
+            ${roleTag ? `<rect x="${s.x + 14}" y="${s.y - 30}" width="22" height="16" rx="4" fill="${isK ? 'var(--success)' : 'var(--primary)'}" />
+            <text x="${s.x + 25}" y="${s.y - 18}" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="var(--primary-fg)">${roleTag}</text>` : ''}
+          </g>
+        `;
+      }).join('');
+
+      caption.textContent = state.activeK !== null
+        ? `Tracing intermediate station k = ${state.activeK} (${stations[state.activeK].code}) between ${a.code} (${i}) and ${b.code} (${j}).`
+        : `Selected pair: ${a.code} (${i}) → ${b.code} (${j}). Click a node or matrix cell to inspect another route.`;
+
+      nodesG.querySelectorAll('[data-node]').forEach(g => g.addEventListener('click', () => {
+        const id = Number(g.dataset.node);
+        if (id !== state.selJ) {
+          state.selI = state.selJ;
+          state.selJ = id;
+        }
+        state.activeK = null;
+        renderAll();
+      }));
+    }
+
+    function renderMatrix() {
+      const title = document.getElementById('matrix-title');
+      const container = document.getElementById('matrix-container');
+      const legend = document.getElementById('matrix-legend');
+
+      let mat, prevMat = null;
+      if (state.tab === 'hops') {
+        const cfg = hopConfigs[state.hopMode];
+        mat = cfg.mat;
+        prevMat = cfg.prev;
+        title.textContent = `Adjacency Matrix: ${cfg.title}`;
+      } else if (state.tab === 'trains') {
+        mat = labelledMat;
+        title.textContent = 'Edge-Labelled Matrix: direct[i][j] (Dictionaries)';
+      } else {
+        const cfg = distConfigs[state.distMode];
+        mat = cfg.mat;
+        prevMat = cfg.prev;
+        title.textContent = `Distance Matrix: ${cfg.title} (km)`;
+      }
+
+      let html = `<table class="mono">
+        <thead>
+          <tr>
+            <th style="text-align:left;color:var(--muted);">i \\ j</th>
+            ${stations.map(s => `<th>${s.code}<span style="color:var(--muted);">(${s.id})</span></th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>`;
+
+      for (let i = 0; i < N; i++) {
+        html += `<tr>
+          <th style="text-align:left;white-space:nowrap;">${stations[i].code}<span style="color:var(--muted);">(${i})</span></th>`;
+        for (let j = 0; j < N; j++) {
+          const selected = (i === state.selI && j === state.selJ);
+          let valStr = '';
+          let isNewOrImproved = false;
+          let isActiveCell = false;
+
+          if (state.tab === 'hops') {
+            const v = mat[i][j];
+            valStr = String(v);
+            isActiveCell = v === 1;
+            if (prevMat && v === 1 && prevMat[i][j] === 0) isNewOrImproved = true;
+          } else if (state.tab === 'trains') {
+            const keys = Object.keys(mat[i][j]);
+            valStr = keys.length === 0 ? '{}' : `{${keys.join(',')}}`;
+            isActiveCell = keys.length > 0;
+          } else {
+            const v = mat[i][j];
+            valStr = v === 0 ? '0' : `${v}`;
+            isActiveCell = v > 0;
+            if (prevMat && v > 0 && (prevMat[i][j] === 0 || v < prevMat[i][j])) isNewOrImproved = true;
+          }
+
+          const classes = ['matrix-cell'];
+          if (selected) classes.push('cell-selected');
+          if (isNewOrImproved) classes.push('cell-new');
+          else if (isActiveCell) classes.push('cell-active');
+          else classes.push('cell-empty');
+
+          html += `<td data-i="${i}" data-j="${j}" class="${classes.join(' ')}">${escapeHtml(valStr)}</td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+
+      container.querySelectorAll('td[data-i]').forEach(td => td.addEventListener('click', () => {
+        state.selI = Number(td.dataset.i);
+        state.selJ = Number(td.dataset.j);
+        state.activeK = null;
+        renderAll();
+      }));
+
+      if (state.tab === 'hops') {
+        legend.innerHTML = `
+          <span class="legend-item"><span class="swatch" style="background:var(--primary-tint);"></span> Reachable (1)</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--success-tint);border-color:var(--success);"></span> Newly added at this hop</span>
+          <span class="legend-item"><span class="swatch"></span> Not reachable (0)</span>
+        `;
+      } else if (state.tab === 'trains') {
+        legend.innerHTML = `
+          <span class="legend-item"><span class="swatch" style="background:var(--primary-tint);"></span> Non-empty train dictionary</span>
+          <span class="legend-item"><span class="swatch"></span> <span class="mono">{}</span> = no direct train</span>
+        `;
+      } else {
+        legend.innerHTML = `
+          <span class="legend-item"><span class="swatch" style="background:var(--primary-tint);"></span> Reachable distance (km)</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--success-tint);border-color:var(--success);"></span> New or shorter route found!</span>
+          <span class="legend-item"><span class="swatch"></span> <span class="mono">0</span> = unreachable</span>
+        `;
+      }
+    }
+
+    function renderTrace() {
+      const i = state.selI, j = state.selJ;
+      const a = stations[i], b = stations[j];
+      document.getElementById('selected-pair-label').textContent = `${a.code} (${i}) → ${b.code} (${j})`;
+
+      const kControls = document.getElementById('k-controls');
+      const summary = document.getElementById('trace-summary');
+      const kWrap = document.getElementById('k-table-wrap');
+
+      if (state.tab === 'trains') {
+        kControls.innerHTML = '';
+        const dict = labelledMat[i][j];
+        const list = getDirectTrains(i, j);
+        if (list.length === 0) {
+          summary.innerHTML = `<span class="mono">direct[${i}][${j}] = {}</span> — Empty dictionary because no direct train starts at <strong>${a.code}</strong> and ends at <strong>${b.code}</strong>.`;
+          kWrap.innerHTML = '';
+        } else {
+          summary.innerHTML = `<span class="mono">direct[${i}][${j}] = ${escapeHtml(JSON.stringify(dict).replace(/true/g, 'True'))}</span> — Each direct train between <strong>${a.code}</strong> and <strong>${b.code}</strong> is stored as a key on this edge.`;
+          kWrap.innerHTML = `<table>
+            <thead><tr><th style="text-align:left;">Train</th><th style="text-align:left;">Route</th><th style="text-align:left;">Matrix Update</th></tr></thead>
+            <tbody>${list.map(t => `<tr>
+              <td class="mono" style="font-weight:600;">${t.id}</td>
+              <td>${a.code} → ${b.code} (${t.distance} km)</td>
+              <td class="mono">direct[${i}][${j}]["${t.id}"] = True</td>
+            </tr>`).join('')}</tbody></table>`;
+        }
+        return;
+      }
+
+      if (state.tab === 'hops') {
+        const cfg = hopConfigs[state.hopMode];
+        if (state.hopMode === 'direct') {
+          kControls.innerHTML = '';
+          const list = getDirectTrains(i, j);
+          summary.innerHTML = list.length > 0
+            ? `<span class="mono">direct[${i}][${j}] = 1</span> because train(s) <strong>${list.map(t => t.id).join(', ')}</strong> start at ${a.code} and end at ${b.code}.`
+            : `<span class="mono">direct[${i}][${j}] = 0</span> because no single train starts at ${a.code} and ends at ${b.code}.`;
+          kWrap.innerHTML = '';
+          return;
+        }
+
+        const prevMat = state.hopMode === 'exact1' ? directMat : cfg.prev;
+        const initVal = state.hopMode === 'exact1' ? 0 : prevMat[i][j];
+
+        kControls.innerHTML = `<span class="muted">Inspect k:</span>` +
+          stations.map(s => `<button data-k="${s.id}" class="btn-k ${state.activeK === s.id ? 'active' : ''}">${s.id}</button>`).join('') +
+          (state.activeK !== null ? `<button id="clear-k" class="btn-k">Clear</button>` : '');
+
+        const matches = [];
+        const rowsHtml = stations.map(s => {
+          const k = s.id;
+          const left = prevMat[i][k];
+          const right = directMat[k][j];
+          const ok = left === 1 && right === 1;
+          if (ok) matches.push(`${s.code} (${k})`);
+          return `<tr class="clickable ${state.activeK === k ? 'row-highlight' : ''}" data-krow="${k}">
+            <td class="mono">${k} (${s.code})</td>
+            <td class="mono" style="text-align:center;">${left}</td>
+            <td class="mono" style="text-align:center;">${right}</td>
+            <td class="${ok ? 'ok-text' : 'muted'}">${ok ? 'Set = 1' : 'No change'}</td>
+          </tr>`;
+        }).join('');
+
+        const prevName = state.hopMode === 'exact1' ? 'direct'
+                       : state.hopMode === 'within1' ? 'direct'
+                       : state.hopMode === 'within2' ? 'onehop'
+                       : state.hopMode === 'within3' ? 'twohops'
+                       : 'threehops';
+        const outName = state.hopMode === 'exact1' ? 'onehop'
+                      : state.hopMode === 'within1' ? 'onehop'
+                      : state.hopMode === 'within2' ? 'twohops'
+                      : state.hopMode === 'within3' ? 'threehops'
+                      : 'fourhops';
+        const prevMeaning = state.hopMode === 'within2' ? ' (from WithinOneHop: at most 1 hop, including direct routes)'
+                          : state.hopMode === 'within3' ? ' (at most 2 hops)'
+                          : state.hopMode === 'within4' ? ' (at most 3 hops)'
+                          : '';
+        summary.innerHTML = state.hopMode === 'exact1'
+          ? `Initialized to <span class="mono">0</span> (direct routes NOT copied). Checking intermediate stations <span class="mono">k</span>: ${matches.length ? `connected via <strong>${matches.join(', ')}</strong> → <span class="mono">onehop[${i}][${j}] = 1</span>.` : `no intermediate station connects ${a.code} to ${b.code} in exactly 1 hop.`}`
+          : `Initialized to <span class="mono">${prevName}[${i}][${j}] = ${initVal}</span>${prevMeaning}. Checking <span class="mono">${prevName}[${i}][k] == 1 and direct[k][${j}] == 1</span>: ${matches.length ? `valid via <strong>${matches.join(', ')}</strong> → <span class="mono">${outName}[${i}][${j}] = 1</span>.` : `no new connection via intermediate k → <span class="mono">${outName}[${i}][${j}] = ${initVal}</span>.`}`;
+
+        const colLabel = state.hopMode === 'within2' ? `onehop[${i}][k] (<=1 hop)` : `${prevName}[${i}][k]`;
+        kWrap.innerHTML = `<table>
+          <thead><tr>
+            <th style="text-align:left;">Intermediate k</th>
+            <th class="mono">${colLabel}</th>
+            <th class="mono">direct[k][${j}]</th>
+            <th style="text-align:left;">Outcome</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`;
+      } else {
+        const cfg = distConfigs[state.distMode];
+        if (state.distMode === 'direct') {
+          kControls.innerHTML = '';
+          const list = getDirectTrains(i, j);
+          const val = cfg.mat[i][j];
+          summary.innerHTML = list.length > 0
+            ? `<span class="mono">directdist[${i}][${j}] = ${val} km</span> — minimum of direct train distances: ${list.map(t => `${t.id} (${t.distance} km)`).join(', ')}.`
+            : `<span class="mono">directdist[${i}][${j}] = 0</span> — no direct train from ${a.code} to ${b.code}.`;
+          kWrap.innerHTML = '';
+          return;
+        }
+
+        const prevMat = cfg.prev;
+        const prevName = state.distMode === 'onehop' ? 'directdist'
+                       : state.distMode === 'twohop' ? 'onehopdist'
+                       : 'twohopdist';
+        kControls.innerHTML = `<span class="muted">Inspect k:</span>` +
+          stations.map(s => `<button data-k="${s.id}" class="btn-k ${state.activeK === s.id ? 'active' : ''}">${s.id}</button>`).join('') +
+          (state.activeK !== null ? `<button id="clear-k" class="btn-k">Clear</button>` : '');
+
+        let running = prevMat[i][j];
+        const rowsHtml = stations.map(s => {
+          const k = s.id;
+          const d1 = prevMat[i][k], d2 = directDistMat[k][j];
+          let outcome = 'Unreachable via k';
+          let newdist = '—';
+          let cls = 'muted';
+          if (d1 > 0 && d2 > 0) {
+            const sum = d1 + d2;
+            newdist = `${sum} km`;
+            if (running === 0) {
+              running = sum;
+              outcome = `First route! Set = ${sum}`;
+              cls = 'ok-text';
+            } else if (sum < running) {
+              outcome = `Shorter! min(${sum}, ${running}) = ${sum}`;
+              running = sum;
+              cls = 'ok-text';
+            } else {
+              outcome = `Not shorter (keep ${running})`;
+              cls = '';
+            }
+          }
+          return `<tr class="clickable ${state.activeK === k ? 'row-highlight' : ''}" data-krow="${k}">
+            <td class="mono">${k} (${s.code})</td>
+            <td class="mono" style="text-align:center;">${d1}</td>
+            <td class="mono" style="text-align:center;">${d2}</td>
+            <td class="mono" style="text-align:center;">${newdist}</td>
+            <td class="${cls}">${outcome}</td>
+          </tr>`;
+        }).join('');
+
+        summary.innerHTML = `Starts with <span class="mono">${prevName}[${i}][${j}] = ${prevMat[i][j]}</span>. After testing all <span class="mono">k</span>, shortest distance = <span class="mono" style="font-weight:700;">${cfg.mat[i][j]} km</span>.`;
+        kWrap.innerHTML = `<table>
+          <thead><tr>
+            <th style="text-align:left;">k</th>
+            <th class="mono">${prevName}[${i}][k]</th>
+            <th class="mono">directdist[k][${j}]</th>
+            <th class="mono">newdist</th>
+            <th style="text-align:left;">Update</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`;
+      }
+
+      document.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
+        const k = Number(b.dataset.k);
+        state.activeK = state.activeK === k ? null : k;
+        renderAll();
+      }));
+      document.querySelectorAll('[data-krow]').forEach(tr => tr.addEventListener('click', () => {
+        const k = Number(tr.dataset.krow);
+        state.activeK = state.activeK === k ? null : k;
+        renderAll();
+      }));
+      const clearBtn = document.getElementById('clear-k');
+      if (clearBtn) clearBtn.addEventListener('click', () => {
+        state.activeK = null;
+        renderAll();
+      });
+    }
+
+    function renderPseudocode() {
+      const title = document.getElementById('pseudo-title');
+      const pre = document.getElementById('pseudo-code');
+
+      if (state.tab === 'trains') {
+        title.textContent = 'Procedure LabelledDirectRoutes(trains)';
+        pre.textContent = `foreach r in rows(direct) {
+    foreach c in columns(direct) {
+        direct[r][c] = {}
+    }
+}
+foreach t in keys(trains) {
+    i = stnindex[trains[t][start]]
+    j = stnindex[trains[t][end]]
+    direct[i][j][t] = True
+}`;
+      } else if (state.tab === 'hops') {
+        if (state.hopMode === 'direct') {
+          title.textContent = 'Procedure DirectRoutes(trains)';
+          pre.textContent = `direct = CreateMatrix(n, n)
+foreach t in keys(trains) {
+    i = stnindex[trains[t][start]]
+    j = stnindex[trains[t][end]]
+    direct[i][j] = 1
+}
+return(direct)`;
+        } else if (state.hopMode === 'exact1') {
+          title.textContent = 'Procedure OneHop(direct)';
+          pre.textContent = `onehop = CreateMatrix(n, n)
+foreach i in rows(direct) {
+    foreach j in columns(direct) {
+        foreach k in columns(direct) {
+            if (direct[i][k] == 1 and
+                direct[k][j] == 1) {
+                onehop[i][j] = 1
+            }
+        }
+    }
+}`;
+        } else if (state.hopMode === 'within1') {
+          title.textContent = 'Procedure WithinOneHop(direct)';
+          pre.textContent = `onehop = CreateMatrix(n, n)
+foreach i in rows(direct) {
+    foreach j in columns(direct) {
+        onehop[i][j] = direct[i][j]
+        foreach k in columns(direct) {
+            if (direct[i][k] == 1 and
+                direct[k][j] == 1) {
+                onehop[i][j] = 1
+            }
+        }
+    }
+}
+return(onehop)
+End WithinOneHop`;
+        } else if (state.hopMode === 'within2') {
+          title.textContent = 'Procedure WithinTwoHops(direct, onehop)';
+          pre.textContent = `twohops = CreateMatrix(n, n)
+foreach i in rows(direct) {
+    foreach j in columns(direct) {
+        twohops[i][j] = onehop[i][j]
+        foreach k in columns(direct) {
+            if (onehop[i][k] == 1 and
+                direct[k][j] == 1) {
+                twohops[i][j] = 1
+            }
+        }
+    }
+}
+return(twohops)
+End WithinTwoHops`;
+        } else {
+          const callHint = state.hopMode === 'within3' ? 'nhops = twohops' : 'nhops = threehops';
+          title.textContent = `Procedure OneMoreHop(direct, nhops) [${callHint}]`;
+          pre.textContent = `onemorehop = CreateMatrix(n, n)
+foreach i in rows(direct) {
+    foreach j in columns(direct) {
+        onemorehop[i][j] = nhops[i][j]
+        foreach k in columns(direct) {
+            if (nhops[i][k] == 1 and
+                direct[k][j] == 1) {
+                onemorehop[i][j] = 1
+            }
+        }
+    }
+}
+return(onemorehop)
+End OneMoreHop`;
+        }
+      } else {
+        if (state.distMode === 'direct') {
+          title.textContent = 'Procedure DirectDistance(trains)';
+          pre.textContent = `foreach t in keys(trains) {
+    i = stn2idx[trains[t][start]]
+    j = stn2idx[trains[t][end]]
+    if (directdist[i][j] == 0) {
+        directdist[i][j] = trains[t][distance]
+    }
+    else {
+        directdist[i][j] = min(directdist[i][j],
+                               trains[t][distance])
+    }
+}
+return(directdist)
+End DirectDistance`;
+        } else if (state.distMode === 'onehop') {
+          title.textContent = 'Procedure OneHopDistance(directdist)';
+          pre.textContent = `onehopdist[i][j] = directdist[i][j]
+foreach k in columns(directdist) {
+    if (directdist[i][k] > 0 and directdist[k][j] > 0) {
+        newdist = directdist[i][k] + directdist[k][j]
+        if (onehopdist[i][j] > 0) {
+            onehopdist[i][j] = min(newdist, onehopdist[i][j])
+        }
+        else {
+            onehopdist[i][j] = newdist
+        }
+    }
+}
+return(onehopdist)
+End OneHopDistance`;
+        } else {
+          const callHint = state.distMode === 'twohop' ? 'nhopdist = onehopdist' : 'nhopdist = twohopdist';
+          title.textContent = `Procedure OneMoreHopDistance(directdist, nhopdist) [${callHint}]`;
+          pre.textContent = `onemorehopdist[i][j] = nhopdist[i][j]
+foreach k in columns(directdist) {
+    if (nhopdist[i][k] > 0 and directdist[k][j] > 0) {
+        newdist = nhopdist[i][k] + directdist[k][j]
+        if (onemorehopdist[i][j] > 0) {
+            onemorehopdist[i][j] = min(newdist, onemorehopdist[i][j])
+        }
+        else {
+            onemorehopdist[i][j] = newdist
+        }
+    }
+}
+return(onemorehopdist)
+End OneMoreHopDistance`;
+        }
+      }
+    }
+
+    function renderDataset() {
+      const wrap = document.getElementById('dataset-table');
+      wrap.innerHTML = `<table class="mono">
+        <thead><tr>
+          <th style="text-align:left;">Train ID (t)</th>
+          <th style="text-align:left;">trains[t][start]</th>
+          <th style="text-align:left;">trains[t][end]</th>
+          <th style="text-align:right;">trains[t][distance]</th>
+        </tr></thead>
+        <tbody>
+          ${trains.map(t => `<tr class="clickable" data-ti="${t.start}" data-tj="${t.end}">
+            <td style="font-weight:600;">${t.id}</td>
+            <td>${stations[t.start].name} (${stations[t.start].code})</td>
+            <td>${stations[t.end].name} (${stations[t.end].code})</td>
+            <td style="text-align:right;">${t.distance} km</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+
+      wrap.querySelectorAll('tr[data-ti]').forEach(tr => tr.addEventListener('click', () => {
+        state.selI = Number(tr.dataset.ti);
+        state.selJ = Number(tr.dataset.tj);
+        state.activeK = null;
+        renderAll();
+      }));
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderSubcontrols();
+      renderGraph();
+      renderMatrix();
+      renderTrace();
+      renderPseudocode();
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
+      state.tab = btn.dataset.tab;
+      state.activeK = null;
+      if (state.tab === 'trains') {
+        state.selI = 0; state.selJ = 1;
+      } else if (state.tab === 'distance') {
+        state.selI = 1; state.selJ = 3;
+      } else {
+        state.selI = 0; state.selJ = 2;
+      }
+      renderAll();
+    }));
+
+    renderDataset();
+    renderAll();
+  </script>
+</body>
+</html>

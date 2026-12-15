@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 11 Visualizer · Recursion, BFS &amp; DFS</title>
+  <link rel="stylesheet" href="../assets/css/visualizer.css" />
+</head>
+<body>
+  <main class="viz-container">
+    <header class="viz-header">
+      <div>
+        <h1>Week 11: Recursion Call Stack, BFS (Queue) &amp; DFS (Stack / Recursion)</h1>
+        <p>Step through <span class="mono">Factorial(n)</span> recursion frames or compare FIFO <span class="mono">BFS</span> vs LIFO <span class="mono">DFS</span> on a graph.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn active" data-tab="graph" type="button">1. BFS vs DFS Graph Search</button>
+        <button class="btn" data-tab="rec" type="button">2. Recursion Call Stack (Factorial)</button>
+      </div>
+    </header>
+
+    <!-- Graph Search Panel -->
+    <section id="panel-graph" style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="algo-dfs" class="btn active" type="button">DFS (Recursive / Stack · LIFO)</button>
+          <button id="algo-bfs" class="btn" type="button">BFS (Queue · FIFO)</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="g-step" class="btn primary" type="button">Step Forward</button>
+          <button id="g-reset" class="btn" type="button">Reset Search</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="sec-head">
+            <h2>Graph Traversal (Start at A)</h2>
+            <span id="g-badge" class="badge info">Ready</span>
+          </div>
+          <div style="display:flex;justify-content:center;overflow-x:auto;">
+            <svg id="dfs-svg" viewBox="0 0 340 240" style="width:100%;max-width:340px;height:auto;">
+              <g id="dfs-edges"></g>
+              <g id="dfs-nodes"></g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="sec-head">
+            <h2 id="ds-title">Call Stack (LIFO) &amp; <span class="mono">visited</span></h2>
+          </div>
+          <div>
+            <div class="muted" style="margin-bottom:4px;">Active Frontier (<span id="ds-kind">Stack</span>):</div>
+            <div id="ds-chips" class="chip-list"></div>
+          </div>
+          <div>
+            <div class="muted" style="margin-bottom:4px;">Visited Dictionary (<span class="mono">visited[node] = True</span>):</div>
+            <div id="vis-chips" class="chip-list"></div>
+          </div>
+          <div>
+            <div class="muted" style="margin-bottom:4px;">Discovery Order:</div>
+            <div id="order-chips" class="chip-list"></div>
+          </div>
+          <div id="g-log" class="trace-box">Click <strong>Step Forward</strong> to start exploring from node <strong>A</strong>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recursion Panel -->
+    <section id="panel-rec" style="display:none;flex-direction:column;gap:16px;">
+      <div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+        <label class="mono">n = <strong id="fac-n-lbl">4</strong>
+          <input id="fac-n" type="range" min="1" max="6" value="4" />
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="r-step" class="btn primary" type="button">Step Recursion</button>
+          <button id="r-reset" class="btn" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="sec-head">
+            <h2>Internal Call Stack</h2>
+            <span id="r-badge" class="badge info">Ready</span>
+          </div>
+          <div id="stack-frames" style="display:flex;flex-direction:column-reverse;gap:8px;"></div>
+          <div id="r-log" class="trace-box" style="margin-top:12px;">Click <strong>Step Recursion</strong> to push calls until the base case (<span class="mono">n == 0</span>), then unwind.</div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><h2>Pseudocode: <span class="mono">Factorial(n)</span></h2></div>
+          <pre class="code-box">Procedure Factorial(n)
+    if (n == 0) {
+        return(1)       // Base case
+    }
+    else {
+        return(n * Factorial(n - 1))   // Recursive step
+    }
+End Factorial</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/viz-shell.js"></script>
+  <script>
+    initVizShell(11);
+
+    // Graph setup (matches Lecture 11 tree-like graph + cross edge)
+    const nodes = [
+      { id: "A", x: 170, y: 36 },
+      { id: "B", x: 90,  y: 115 },
+      { id: "C", x: 250, y: 115 },
+      { id: "D", x: 55,  y: 200 },
+      { id: "E", x: 140, y: 200 },
+      { id: "F", x: 250, y: 200 }
+    ];
+    const adj = {
+      A: ["B", "C"],
+      B: ["A", "D", "E"],
+      C: ["A", "F"],
+      D: ["B"],
+      E: ["B"],
+      F: ["C"]
+    };
+    const edges = [["A","B"],["A","C"],["B","D"],["B","E"],["C","F"]];
+
+    let tab = "graph", algo = "dfs";
+    let frontier = ["A"], visited = new Set(), order = [], current = null, gMsg = "Click <strong>Step Forward</strong> to start exploring from node <strong>A</strong>.";
+
+    function resetGraph() {
+      frontier = ["A"]; visited = new Set(); order = []; current = null;
+      if (algo === "bfs") { visited.add("A"); }
+      gMsg = `Ready to run <strong>${algo.toUpperCase()}</strong> starting at <strong>A</strong>.`;
+      renderGraph();
+    }
+
+    function stepGraph() {
+      if (frontier.length === 0) return;
+      if (algo === "dfs") {
+        const u = frontier.pop();
+        current = u;
+        if (!visited.has(u)) {
+          visited.add(u);
+          order.push(u);
+          const neighbors = [...adj[u]].reverse().filter(v => !visited.has(v));
+          neighbors.forEach(v => frontier.push(v));
+          gMsg = `Popped <strong>${u}</strong> from Stack → marked visited. Pushed unvisited neighbours: <span class="mono">[${neighbors.join(", ")}]</span>.`;
+        } else {
+          gMsg = `Popped <strong>${u}</strong> (already visited, skipped).`;
+        }
+      } else {
+        const u = frontier.shift();
+        current = u;
+        order.push(u);
+        const added = [];
+        for (const v of adj[u]) {
+          if (!visited.has(v)) {
+            visited.add(v);
+            frontier.push(v);
+            added.push(v);
+          }
+        }
+        gMsg = `Dequeued <strong>${u}</strong> from Queue → enqueued unvisited neighbours: <span class="mono">[${added.join(", ")}]</span>.`;
+      }
+      renderGraph();
+    }
+
+    function renderGraph() {
+      document.getElementById("algo-dfs").classList.toggle("active", algo === "dfs");
+      document.getElementById("algo-bfs").classList.toggle("active", algo === "bfs");
+      document.getElementById("ds-title").innerHTML = algo === "dfs" ? `Stack (LIFO) &amp; <span class="mono">visited</span>` : `Queue (FIFO) &amp; <span class="mono">visited</span>`;
+      document.getElementById("ds-kind").textContent = algo === "dfs" ? "Stack (top on right)" : "Queue (front on left)";
+      document.getElementById("g-badge").textContent = frontier.length ? `${order.length} / ${nodes.length} explored` : "Search Complete";
+      document.getElementById("g-step").disabled = frontier.length === 0;
+
+      document.getElementById("dfs-edges").innerHTML = edges.map(([u, v]) => {
+        const a = nodes.find(n => n.id === u), b = nodes.find(n => n.id === v);
+        return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--muted)" stroke-width="2" opacity="0.65" />`;
+      }).join("");
+
+      document.getElementById("dfs-nodes").innerHTML = nodes.map(n => {
+        const isCur = n.id === current;
+        const isVis = visited.has(n.id);
+        const stroke = isCur ? "var(--primary)" : isVis ? "var(--success)" : "var(--border)";
+        const fill = isCur ? "var(--primary-tint)" : isVis ? "var(--success-tint)" : "var(--card)";
+        return `<circle cx="${n.x}" cy="${n.y}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="${isCur || isVis ? 2.6 : 1.6}" />
+                <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">${n.id}</text>`;
+      }).join("");
+
+      document.getElementById("ds-chips").innerHTML = frontier.length
+        ? frontier.map(x => `<span class="chip hl">${x}</span>`).join("")
+        : `<span class="muted">[] (empty)</span>`;
+      document.getElementById("vis-chips").innerHTML = visited.size
+        ? Array.from(visited).map(x => `<span class="chip ok">${x}: True</span>`).join("")
+        : `<span class="muted">{} (empty)</span>`;
+      document.getElementById("order-chips").innerHTML = order.length
+        ? order.map(x => `<span class="chip">${x}</span>`).join(" → ")
+        : `<span class="muted">(none yet)</span>`;
+      document.getElementById("g-log").innerHTML = gMsg;
+    }
+
+    // Recursion stepper
+    let recFrames = [], recPhase = "push", recN = 4, recMsg = "Click <strong>Step Recursion</strong> to push calls.";
+    function resetRec() {
+      recN = Number(document.getElementById("fac-n").value);
+      document.getElementById("fac-n-lbl").textContent = recN;
+      recFrames = [{ n: recN, res: null }];
+      recPhase = "push";
+      recMsg = `Called <span class="mono">Factorial(${recN})</span>.`;
+      renderRec();
+    }
+
+    function stepRec() {
+      if (recPhase === "done") return;
+      const top = recFrames[recFrames.length - 1];
+      if (recPhase === "push") {
+        if (top.n > 0) {
+          recFrames.push({ n: top.n - 1, res: null });
+          recMsg = `Pushed <span class="mono">Factorial(${top.n - 1})</span> onto the call stack.`;
+        } else {
+          top.res = 1;
+          recPhase = "unwind";
+          recMsg = `Reached base case <span class="mono">Factorial(0) = 1</span>! Now unwinding stack.`;
+        }
+      } else {
+        if (recFrames.length > 1) {
+          const finished = recFrames.pop();
+          const caller = recFrames[recFrames.length - 1];
+          caller.res = caller.n * finished.res;
+          recMsg = `Returned <span class="mono">${finished.res}</span> to <span class="mono">Factorial(${caller.n})</span> → <span class="mono">${caller.n} * ${finished.res} = ${caller.res}</span>.`;
+        } else {
+          recPhase = "done";
+          recMsg = `Done! Final result <span class="mono">Factorial(${recN}) = ${top.res}</span>.`;
+        }
+      }
+      renderRec();
+    }
+
+    function renderRec() {
+      document.getElementById("r-badge").textContent = recPhase === "done" ? "Returned" : `Stack depth: ${recFrames.length}`;
+      document.getElementById("r-step").disabled = recPhase === "done";
+      document.getElementById("stack-frames").innerHTML = recFrames.map((f, i) => {
+        const isTop = i === recFrames.length - 1;
+        return `<div class="trace-box ${isTop ? "row-active" : ""}" style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="mono"><strong>Factorial(${f.n})</strong> ${f.n === 0 ? "(base case)" : `→ waiting for ${f.n} * Factorial(${f.n - 1})`}</span>
+          <span class="badge ${f.res !== null ? "ok" : "info"}">${f.res !== null ? `returns ${f.res}` : "suspended"}</span>
+        </div>`;
+      }).join("");
+      document.getElementById("r-log").innerHTML = recMsg;
+    }
+
+    document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+      tab = b.dataset.tab;
+      document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("active", x.dataset.tab === tab));
+      document.getElementById("panel-graph").style.display = tab === "graph" ? "flex" : "none";
+      document.getElementById("panel-rec").style.display = tab === "rec" ? "flex" : "none";
+    }));
+    document.getElementById("algo-dfs").addEventListener("click", () => { algo = "dfs"; resetGraph(); });
+    document.getElementById("algo-bfs").addEventListener("click", () => { algo = "bfs"; resetGraph(); });
+    document.getElementById("g-step").addEventListener("click", stepGraph);
+    document.getElementById("g-reset").addEventListener("click", resetGraph);
+    document.getElementById("fac-n").addEventListener("input", resetRec);
+    document.getElementById("r-step").addEventListener("click", stepRec);
+    document.getElementById("r-reset").addEventListener("click", resetRec);
+
+    resetGraph();
+    resetRec();
+  </script>
+</body>
+</html>

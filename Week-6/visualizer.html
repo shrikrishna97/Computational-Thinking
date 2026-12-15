@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 6 Visualizer · Insertion Sort &amp; Hypothesis Testing</title>
+  <link rel="stylesheet" href="../assets/css/visualizer.css" />
+</head>
+<body>
+  <main class="viz-container">
+    <header class="viz-header">
+      <div>
+        <h1>Week 6: Insertion Sort (<span class="mono">SortedListInsert</span>) &amp; Invariant</h1>
+        <p>Watch <span class="mono">InsertionSort</span> grow the sorted prefix one element at a time using <span class="mono">SortedListInsert</span>.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-step" class="btn primary" type="button">Insert Next Element</button>
+        <button id="btn-all" class="btn" type="button">Finish Sort</button>
+        <button id="btn-reset" class="btn" type="button">Reset / Shuffle</button>
+      </div>
+    </header>
+
+    <section class="grid-2">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="sec-head">
+          <h2>Sorted List (<span class="mono">out</span>) vs Remaining Input (<span class="mono">l</span>)</h2>
+          <span id="step-badge" class="badge info">Step 0</span>
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom:4px;">Sorted Prefix (Invariant: always sorted!):</div>
+          <div id="sorted-chips" class="chip-list"></div>
+        </div>
+        <div>
+          <div class="muted" style="margin-bottom:4px;">Remaining Unsorted Elements:</div>
+          <div id="rem-chips" class="chip-list"></div>
+        </div>
+        <div id="sort-log" class="trace-box">Click <strong>Insert Next Element</strong> to trace <span class="mono">SortedListInsert(out, x)</span>.</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <h2>Pseudocode: <span class="mono">InsertionSort</span> &amp; <span class="mono">SortedListInsert</span></h2>
+        </div>
+        <pre class="code-box">Procedure SortedListInsert(L, x)
+    if (L == []) { return([x]) }
+    if (x &lt;= first(L)) { return([x] ++ L) }
+    return([first(L)] ++ SortedListInsert(rest(L), x))
+End SortedListInsert
+
+Procedure InsertionSort(L)
+    out = []
+    foreach x in L {
+        out = SortedListInsert(out, x)
+    }
+    return(out)
+End InsertionSort</pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <h2>Hypothesis Testing: Maths vs Physics Grade Correlation</h2>
+        <span class="badge ok">Quartile-based Grading</span>
+      </div>
+      <p class="muted" style="margin-top:0;">After sorting marks, students are split into 4 quartiles (A, B, C, D). The hypothesis "students who score well in Maths also score well in Physics" is tested by counting how often Maths Grade == Physics Grade (or within 1 grade).</p>
+      <div class="chip-list">
+        <span class="chip ok">Exact Grade Match (Math == Phy): 4 / 8</span>
+        <span class="chip hl">Within 1 Grade Band: 7 / 8</span>
+        <span class="chip">Opposite Extremes (A vs D): 0 / 8</span>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/viz-shell.js"></script>
+  <script>
+    initVizShell(6);
+    let input = [64, 44, 78, 82, 51, 91, 68];
+    let idx = 0, sorted = [], lastInserted = null, msg = "Click <strong>Insert Next Element</strong> to trace <span class='mono'>SortedListInsert(out, x)</span>.";
+
+    function step() {
+      if (idx >= input.length) return;
+      const x = input[idx];
+      let pos = 0;
+      while (pos < sorted.length && sorted[pos] < x) pos++;
+      sorted.splice(pos, 0, x);
+      lastInserted = pos;
+      msg = `Inserted <span class="mono">x = ${x}</span> at index <strong>${pos}</strong> (after ${pos} comparison(s)). Sorted prefix invariant holds!`;
+      idx++;
+      render();
+    }
+
+    function render() {
+      document.getElementById("step-badge").textContent = `Inserted ${idx} / ${input.length}`;
+      document.getElementById("sorted-chips").innerHTML = sorted.length
+        ? sorted.map((v, i) => `<span class="chip ${i === lastInserted ? "ok" : ""}">${v}</span>`).join("")
+        : `<span class="muted">[] (empty)</span>`;
+      const rem = input.slice(idx);
+      document.getElementById("rem-chips").innerHTML = rem.length
+        ? rem.map((v, i) => `<span class="chip ${i === 0 ? "hl" : ""}">${v}</span>`).join("")
+        : `<span class="badge ok">All elements sorted!</span>`;
+      document.getElementById("sort-log").innerHTML = msg;
+      document.getElementById("btn-step").disabled = idx >= input.length;
+      document.getElementById("btn-all").disabled = idx >= input.length;
+    }
+
+    document.getElementById("btn-step").addEventListener("click", step);
+    document.getElementById("btn-all").addEventListener("click", () => { while (idx < input.length) step(); });
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      input = [...input].sort(() => Math.random() - 0.5);
+      idx = 0; sorted = []; lastInserted = null;
+      msg = "Shuffled input list. Ready to sort!";
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>

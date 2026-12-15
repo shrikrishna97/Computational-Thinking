@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 8 Visualizer · Aliasing &amp; Side Effects in Collections</title>
+  <link rel="stylesheet" href="../assets/css/visualizer.css" />
+</head>
+<body>
+  <main class="viz-container">
+    <header class="viz-header">
+      <div>
+        <h1>Week 8: Side Effects in Lists &amp; Dictionaries</h1>
+        <p>Compare aliasing (<span class="mono">L_copy = L1</span>) that unexpectedly mutates caller data vs creating a true local copy.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-alias" class="btn active" type="button">Buggy Alias (L_copy = L1)</button>
+        <button id="btn-safe" class="btn" type="button">Safe Copy (L_copy = [] ++ L1)</button>
+        <button id="btn-run" class="btn primary" type="button">Run FindOverlap2(L1, L2)</button>
+        <button id="btn-reset" class="btn" type="button">Reset</button>
+      </div>
+    </header>
+
+    <section class="grid-2">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="sec-head">
+          <h2>Memory View (Caller vs Procedure)</h2>
+          <span id="mode-badge" class="badge bad">Aliasing Active!</span>
+        </div>
+        <div class="trace-box">
+          <div><strong>Caller <span class="mono">L1</span></strong> → <span id="l1-view" class="mono"></span></div>
+          <div style="margin-top:6px;"><strong>Caller <span class="mono">L2</span></strong> → <span id="l2-view" class="mono"></span></div>
+          <div style="margin-top:6px;"><strong>Local <span class="mono">L_copy</span></strong> → <span id="copy-view" class="mono"></span></div>
+          <div style="margin-top:6px;"><strong>Returned <span class="mono">overlap</span></strong> → <span id="out-view" class="mono"></span></div>
+        </div>
+        <div id="status-msg" class="trace-box">Click <strong>Run FindOverlap2(L1, L2)</strong> to see whether <span class="mono">L1</span> survives intact.</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <h2>Dictionary Key Removal: In-Place vs Pure</h2>
+          <button id="btn-rem" class="btn btn-sm primary" type="button">Run removeKey(d, "B")</button>
+        </div>
+        <div class="trace-box" style="margin-bottom:10px;">
+          <div><strong>Original <span class="mono">d</span>:</strong> <span id="d-orig" class="mono"></span></div>
+          <div style="margin-top:6px;"><strong>With Side Effect (in-place):</strong> <span id="d-mut" class="mono"></span></div>
+          <div style="margin-top:6px;"><strong>Without Side Effect (new dict):</strong> <span id="d-pure" class="mono"></span></div>
+        </div>
+        <pre class="code-box">// Pure version: never mutates input d
+Procedure removeKey(d, k)
+    newD = {}
+    foreach key in keys(d) {
+        if (key != k) { newD[key] = d[key] }
+    }
+    return(newD)
+End removeKey</pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/viz-shell.js"></script>
+  <script>
+    initVizShell(8);
+    let safe = false;
+    let l1 = [1, 3, 5, 7], l2 = [3, 4, 7, 9], lcopy = null, overlap = [];
+
+    function runOverlap() {
+      const a = [1, 3, 5, 7], b = [3, 4, 7, 9];
+      l1 = a; l2 = b;
+      lcopy = safe ? [...a] : a;
+      overlap = [];
+      const bcopy = [...b];
+      while (lcopy.length > 0 && bcopy.length > 0) {
+        if (lcopy[0] === bcopy[0]) {
+          overlap.push(lcopy[0]);
+          lcopy.shift();
+          bcopy.shift();
+        } else if (lcopy[0] < bcopy[0]) {
+          lcopy.shift();
+        } else {
+          bcopy.shift();
+        }
+      }
+      render();
+    }
+
+    function render() {
+      document.getElementById("btn-alias").classList.toggle("active", !safe);
+      document.getElementById("btn-safe").classList.toggle("active", safe);
+      const badge = document.getElementById("mode-badge");
+      badge.className = "badge " + (safe ? "ok" : "bad");
+      badge.textContent = safe ? "Safe Copy (L1 untouched)" : "Aliasing! L_copy points to L1";
+
+      document.getElementById("l1-view").textContent = `[${l1.join(", ")}]`;
+      document.getElementById("l2-view").textContent = `[${l2.join(", ")}]`;
+      document.getElementById("copy-view").textContent = lcopy === null ? "(not called yet)" : `[${lcopy.join(", ")}]`;
+      document.getElementById("out-view").textContent = `[${overlap.join(", ")}]`;
+
+      if (lcopy !== null) {
+        document.getElementById("status-msg").innerHTML = safe
+          ? `Overlap is <span class="mono">[${overlap.join(", ")}]</span> AND caller's <span class="mono">L1</span> is still <span class="mono">[1, 3, 5, 7]</span>!`
+          : `Overlap is <span class="mono">[${overlap.join(", ")}]</span>, <strong>but <span class="mono">L1</span> was destroyed</strong> (<span class="mono">[${l1.join(", ")}]</span>) because <span class="mono">L_copy = L1</span> shared the same list!`;
+      }
+    }
+
+    document.getElementById("btn-alias").addEventListener("click", () => { safe = false; l1 = [1,3,5,7]; lcopy = null; overlap = []; render(); });
+    document.getElementById("btn-safe").addEventListener("click", () => { safe = true; l1 = [1,3,5,7]; lcopy = null; overlap = []; render(); });
+    document.getElementById("btn-run").addEventListener("click", runOverlap);
+    document.getElementById("btn-reset").addEventListener("click", () => { l1 = [1,3,5,7]; lcopy = null; overlap = []; document.getElementById("status-msg").innerHTML = "Reset complete."; render(); });
+
+    // Dict removeKey demo
+    const origD = { A: 10, B: 20, C: 30 };
+    document.getElementById("d-orig").textContent = JSON.stringify(origD);
+    document.getElementById("d-mut").textContent = "(click Run)";
+    document.getElementById("d-pure").textContent = "(click Run)";
+    document.getElementById("btn-rem").addEventListener("click", () => {
+      const mut = { ...origD }; delete mut.B;
+      const pure = {}; for (const k of Object.keys(origD)) if (k !== "B") pure[k] = origD[k];
+      document.getElementById("d-mut").textContent = `d is now ${JSON.stringify(mut)} (original modified!)`;
+      document.getElementById("d-pure").textContent = `d is ${JSON.stringify(origD)}, returned newD = ${JSON.stringify(pure)}`;
+    });
+
+    render();
+  </script>
+</body>
+</html>

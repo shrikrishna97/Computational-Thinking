@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 3 Visualizer · Procedures, Parameters &amp; Side Effects</title>
+  <link rel="stylesheet" href="../assets/css/visualizer.css" />
+</head>
+<body>
+  <main class="viz-container">
+    <header class="viz-header">
+      <div>
+        <h1>Week 3: Procedures, Parameters &amp; Side Effects</h1>
+        <p>Call <span class="mono">MaxMarks(fld)</span> repeatedly and observe why consuming Table 1 without restoring it causes a side effect!</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button id="mode-unsafe" class="btn active" type="button">With Side Effect (Empties Table 1)</button>
+        <button id="mode-safe" class="btn" type="button">Safe (Restores Table 1)</button>
+        <button id="btn-reset" class="btn" type="button">Reset Tables</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="sec-head">
+        <h2>Call Procedure: <span class="mono">MaxMarks(fld)</span></h2>
+        <span id="mode-badge" class="badge warn">Side-effect mode active</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="btn primary" data-fld="Mathematics" type="button">Call MaxMarks(Mathematics)</button>
+        <button class="btn primary" data-fld="Physics" type="button">Call MaxMarks(Physics)</button>
+        <button class="btn primary" data-fld="Chemistry" type="button">Call MaxMarks(Chemistry)</button>
+      </div>
+      <div id="call-log" class="trace-box">Call a procedure above. Notice what happens on the <strong>second</strong> call when Table 1 is mutated!</div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="sec-head">
+          <h2>Table 1 (Input Pile)</h2>
+          <span id="t1-count" class="badge info">4 rows</span>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>ID</th><th>Name</th><th>Math</th><th>Phy</th><th>Chem</th></tr></thead><tbody id="t1-body"></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-head">
+          <h2>Table 2 (Moved Cards)</h2>
+          <span id="t2-count" class="badge">0 rows</span>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>ID</th><th>Name</th><th>Math</th><th>Phy</th><th>Chem</th></tr></thead><tbody id="t2-body"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/viz-shell.js"></script>
+  <script>
+    initVizShell(3);
+    const seed = [
+      { id: 10, Name: "Kavya", Mathematics: 64, Physics: 72, Chemistry: 68 },
+      { id: 24, Name: "Siddharth", Mathematics: 44, Physics: 60, Chemistry: 85 },
+      { id: 31, Name: "Ananya", Mathematics: 78, Physics: 80, Chemistry: 72 },
+      { id: 45, Name: "Rahul", Mathematics: 82, Physics: 65, Chemistry: 71 }
+    ];
+
+    let safeMode = false, t1 = [...seed], t2 = [], history = [];
+
+    function callMax(fld) {
+      let max = 0;
+      if (t1.length === 0) {
+        history.unshift(`MaxMarks(${fld}) → returned <strong>0</strong> because Table 1 was already emptied by an earlier call!`);
+      } else {
+        while (t1.length > 0) {
+          const x = t1.shift();
+          if (x[fld] > max) max = x[fld];
+          t2.push(x);
+        }
+        if (safeMode) {
+          while (t2.length > 0) t1.push(t2.shift());
+          history.unshift(`MaxMarks(${fld}) → returned <strong>${max}</strong> and restored all rows back to Table 1 (no side effect).`);
+        } else {
+          history.unshift(`MaxMarks(${fld}) → returned <strong>${max}</strong>, but left all rows in Table 2 (Table 1 is now empty!).`);
+        }
+      }
+      render();
+    }
+
+    function rowsHtml(arr) {
+      if (!arr.length) return `<tr><td colspan="5" class="muted" style="text-align:center;">(Empty)</td></tr>`;
+      return arr.map(r => `<tr><td class="mono">${r.id}</td><td>${r.Name}</td><td class="mono">${r.Mathematics}</td><td class="mono">${r.Physics}</td><td class="mono">${r.Chemistry}</td></tr>`).join("");
+    }
+
+    function render() {
+      document.getElementById("mode-unsafe").classList.toggle("active", !safeMode);
+      document.getElementById("mode-safe").classList.toggle("active", safeMode);
+      const badge = document.getElementById("mode-badge");
+      badge.className = "badge " + (safeMode ? "ok" : "warn");
+      badge.textContent = safeMode ? "Safe mode: restores Table 1" : "Side-effect mode: empties Table 1";
+      document.getElementById("t1-count").textContent = `${t1.length} rows`;
+      document.getElementById("t2-count").textContent = `${t2.length} rows`;
+      document.getElementById("t1-body").innerHTML = rowsHtml(t1);
+      document.getElementById("t2-body").innerHTML = rowsHtml(t2);
+      document.getElementById("call-log").innerHTML = history.length
+        ? history.slice(0, 4).map(h => `<div>• ${h}</div>`).join("")
+        : "Call a procedure above. Notice what happens on the <strong>second</strong> call when Table 1 is mutated!";
+    }
+
+    document.querySelectorAll("[data-fld]").forEach(b => b.addEventListener("click", () => callMax(b.dataset.fld)));
+    document.getElementById("mode-unsafe").addEventListener("click", () => { safeMode = false; t1 = [...seed]; t2 = []; history = []; render(); });
+    document.getElementById("mode-safe").addEventListener("click", () => { safeMode = true; t1 = [...seed]; t2 = []; history = []; render(); });
+    document.getElementById("btn-reset").addEventListener("click", () => { t1 = [...seed]; t2 = []; history = []; render(); });
+    render();
+  </script>
+</body>
+</html>

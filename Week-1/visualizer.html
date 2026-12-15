@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 1 Visualizer · Datasets, Filtering &amp; Datatypes</title>
+  <link rel="stylesheet" href="../assets/css/visualizer.css" />
+</head>
+<body>
+  <main class="viz-container">
+    <header class="viz-header">
+      <div>
+        <h1>Week 1: Datasets, Variables, Filtering &amp; Datatypes</h1>
+        <p>Step cards from Pile 1 to Pile 2, apply compound filter conditions, and watch accumulator variables update.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select id="filter-sel" aria-label="Filter condition">
+          <option value="all">No filter (all students)</option>
+          <option value="female">Gender == 'F'</option>
+          <option value="math75">Mathematics &gt;= 75</option>
+          <option value="f_and_math">Gender == 'F' AND Mathematics &gt;= 75</option>
+          <option value="phy_or_chem">Physics &gt;= 75 OR Chemistry &gt;= 80</option>
+        </select>
+        <button id="btn-step" class="btn primary" type="button">Pick Next Card</button>
+        <button id="btn-all" class="btn" type="button">Run All</button>
+        <button id="btn-reset" class="btn" type="button">Reset Piles</button>
+      </div>
+    </header>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="sec-head">
+          <h2>Pile 1 (Unseen Cards) vs Pile 2 (Processed)</h2>
+          <span id="pile-status" class="badge info"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Name</th><th>Gender</th><th>Math</th><th>Phy</th><th>Chem</th><th>Status</th></tr>
+            </thead>
+            <tbody id="cards-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="sec-head">
+          <h2>Variables &amp; Iterator State</h2>
+          <span id="filter-badge" class="badge"></span>
+        </div>
+        <div class="chip-list">
+          <span class="chip">count = <strong id="var-count">0</strong></span>
+          <span class="chip">mathSum = <strong id="var-sum">0</strong></span>
+          <span class="chip">avg = <strong id="var-avg">0</strong></span>
+        </div>
+        <div id="step-log" class="trace-box">Click <strong>Pick Next Card</strong> to start iterating through Pile 1.</div>
+        <div>
+          <div class="muted" style="margin-bottom:6px;">Datatype &amp; Subtype Inspector (click a value):</div>
+          <div id="dtype-chips" class="chip-list"></div>
+          <div id="dtype-out" class="trace-box" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/viz-shell.js"></script>
+  <script>
+    initVizShell(1);
+    const dataset = [
+      { id: 10, name: "Kavya",     gender: "F", math: 64, phy: 72, chem: 68 },
+      { id: 24, name: "Siddharth", gender: "M", math: 44, phy: 60, chem: 85 },
+      { id: 31, name: "Ananya",    gender: "F", math: 78, phy: 80, chem: 72 },
+      { id: 45, name: "Rahul",     gender: "M", math: 82, phy: 65, chem: 71 },
+      { id: 52, name: "Meera",     gender: "F", math: 91, phy: 88, chem: 79 },
+      { id: 60, name: "Arjun",     gender: "M", math: 58, phy: 76, chem: 64 }
+    ];
+
+    const filters = {
+      all:         { label: "All rows", fn: () => true },
+      female:      { label: "Gender == 'F'", fn: r => r.gender === "F" },
+      math75:      { label: "Math >= 75", fn: r => r.math >= 75 },
+      f_and_math:  { label: "Gender == 'F' AND Math >= 75", fn: r => r.gender === "F" && r.math >= 75 },
+      phy_or_chem: { label: "Phy >= 75 OR Chem >= 80", fn: r => r.phy >= 75 || r.chem >= 80 }
+    };
+
+    const samples = [
+      { val: "85", type: "Integer", sub: "Marks (0–100)" },
+      { val: "78.5", type: "Float / Real", sub: "Fractional Marks (e.g. Average)" },
+      { val: "'F'", type: "Character", sub: "Gender ('M' / 'F')" },
+      { val: "\"Kavya\"", type: "String", sub: "Name / Word" },
+      { val: "12012004", type: "Integer", sub: "Date (DDMMYYYY subtype)" },
+      { val: "[64, 72, 68]", type: "Complex (List)", sub: "Ordered sequence of marks" }
+    ];
+
+    let idx = 0, count = 0, sum = 0, lastMsg = "Click <strong>Pick Next Card</strong> to start iterating through Pile 1.";
+    let selectedSample = 0;
+
+    function stepOne() {
+      if (idx >= dataset.length) return;
+      const r = dataset[idx];
+      const f = filters[document.getElementById("filter-sel").value];
+      const ok = f.fn(r);
+      if (ok) {
+        count++;
+        sum += r.math;
+        lastMsg = `Picked <strong>${r.name}</strong> (Math=${r.math}, Gender=${r.gender}) → Filter <strong>TRUE</strong>! Updated <span class="mono">count=${count}</span>, <span class="mono">mathSum=${sum}</span>, moved to Pile 2.`;
+      } else {
+        lastMsg = `Picked <strong>${r.name}</strong> (Math=${r.math}, Gender=${r.gender}) → Filter <strong>FALSE</strong>. Skipped update, moved to Pile 2.`;
+      }
+      idx++;
+      render();
+    }
+
+    function reset() {
+      idx = 0; count = 0; sum = 0;
+      lastMsg = "Piles reset. All cards are back in Pile 1.";
+      render();
+    }
+
+    function render() {
+      const fKey = document.getElementById("filter-sel").value;
+      const f = filters[fKey];
+      document.getElementById("pile-status").textContent = `Pile 1: ${dataset.length - idx} · Pile 2: ${idx}`;
+      document.getElementById("filter-badge").textContent = f.label;
+      document.getElementById("var-count").textContent = count;
+      document.getElementById("var-sum").textContent = sum;
+      document.getElementById("var-avg").textContent = count ? (sum / count).toFixed(1) : "0";
+      document.getElementById("step-log").innerHTML = lastMsg;
+      document.getElementById("btn-step").disabled = idx >= dataset.length;
+      document.getElementById("btn-all").disabled = idx >= dataset.length;
+
+      document.getElementById("cards-body").innerHTML = dataset.map((r, i) => {
+        const processed = i < idx;
+        const matched = processed && f.fn(r);
+        const cls = i === idx ? "row-active" : matched ? "row-match" : processed ? "row-dim" : "";
+        const status = i === idx ? `<span class="badge info">Next in Pile 1</span>`
+          : processed ? (matched ? `<span class="badge ok">Pile 2 (Included)</span>` : `<span class="badge">Pile 2 (Filtered out)</span>`)
+          : `<span class="muted">Pile 1</span>`;
+        return `<tr class="${cls}">
+          <td class="mono">${r.id}</td><td><strong>${r.name}</strong></td><td>${r.gender}</td>
+          <td class="mono">${r.math}</td><td class="mono">${r.phy}</td><td class="mono">${r.chem}</td><td>${status}</td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("dtype-chips").innerHTML = samples.map((s, i) =>
+        `<button type="button" class="chip ${i === selectedSample ? "hl" : ""}" data-s="${i}">${s.val}</button>`
+      ).join("");
+      const cur = samples[selectedSample];
+      document.getElementById("dtype-out").innerHTML = `Value <span class="mono"><strong>${cur.val}</strong></span> → Base Type: <strong>${cur.type}</strong> · Subtype: <strong>${cur.sub}</strong>`;
+      document.querySelectorAll("[data-s]").forEach(b => b.addEventListener("click", () => {
+        selectedSample = Number(b.dataset.s);
+        render();
+      }));
+    }
+
+    document.getElementById("btn-step").addEventListener("click", stepOne);
+    document.getElementById("btn-all").addEventListener("click", () => { while (idx < dataset.length) stepOne(); });
+    document.getElementById("btn-reset").addEventListener("click", reset);
+    document.getElementById("filter-sel").addEventListener("change", reset);
+    render();
+  </script>
+</body>
+</html>

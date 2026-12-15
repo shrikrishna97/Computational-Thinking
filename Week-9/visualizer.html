@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 9 Visualizer · Matrices &amp; Mentoring / Similarity Graphs</title>
+  <link rel="stylesheet" href="../assets/css/visualizer.css" />
+</head>
+<body>
+  <main class="viz-container">
+    <header class="viz-header">
+      <div>
+        <h1>Week 9: Matrices &amp; Graphs (Mentoring, Pairing &amp; Similarity)</h1>
+        <p>Adjust student marks and see how <span class="mono">CreateMentorGraph</span>, pairing, popularity, and <span class="mono">CreateSimilarityGraph</span> update.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn active" data-mode="mentor" type="button">Maths Mentoring (10–20)</button>
+        <button class="btn" data-mode="pair" type="button">Study Pairing (Math &amp; Phy)</button>
+        <button class="btn" data-mode="sim" type="button">Similarity (&le; 10 in both)</button>
+        <button id="btn-reset" class="btn" type="button">Reset Marks</button>
+      </div>
+    </header>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="sec-head">
+          <h2>Student Marks (Adjust Sliders)</h2>
+          <span id="pop-badge" class="badge info"></span>
+        </div>
+        <div id="sliders" style="display:flex;flex-direction:column;gap:10px;"></div>
+        <div id="extra-info" class="trace-box" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <h2 id="graph-title">Graph &amp; Adjacency Matrix</h2>
+          <span class="muted">1 = edge from i to j</span>
+        </div>
+        <div style="display:flex;justify-content:center;overflow-x:auto;margin-bottom:10px;">
+          <svg id="g-svg" viewBox="0 0 320 220" style="width:100%;max-width:320px;height:auto;">
+            <defs>
+              <marker id="m-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+              </marker>
+            </defs>
+            <g id="g-edges"></g>
+            <g id="g-nodes"></g>
+          </svg>
+        </div>
+        <div id="mat-wrap" class="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/viz-shell.js"></script>
+  <script>
+    initVizShell(9);
+    const defaultStudents = [
+      { id: 0, name: "A", math: 90, phy: 65, x: 75,  y: 55 },
+      { id: 1, name: "B", math: 75, phy: 80, x: 245, y: 55 },
+      { id: 2, name: "C", math: 60, phy: 72, x: 245, y: 165 },
+      { id: 3, name: "D", math: 82, phy: 68, x: 75,  y: 165 }
+    ];
+    let students = defaultStudents.map(s => ({ ...s }));
+    let mode = "mentor";
+
+    function buildGraphs() {
+      const n = students.length;
+      const mathG = Array.from({ length: n }, () => Array(n).fill(0));
+      const phyG  = Array.from({ length: n }, () => Array(n).fill(0));
+      const simG  = Array.from({ length: n }, () => Array(n).fill(0));
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const dm = students[i].math - students[j].math;
+          const dp = students[i].phy  - students[j].phy;
+          if (dm >= 10 && dm <= 20) mathG[i][j] = 1;
+          if (dp >= 10 && dp <= 20) phyG[i][j]  = 1;
+          if (Math.abs(dm) <= 10 && Math.abs(dp) <= 10) simG[i][j] = 1;
+        }
+      }
+      return { mathG, phyG, simG };
+    }
+
+    function renderSliders() {
+      document.getElementById("sliders").innerHTML = students.map((s, idx) => `
+        <div class="trace-box" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+          <strong>Student ${s.name} (${idx})</strong>
+          <label class="mono" style="font-size:12px;">Math: <strong>${s.math}</strong>
+            <input type="range" min="40" max="100" value="${s.math}" data-st="${idx}" data-f="math" />
+          </label>
+          <label class="mono" style="font-size:12px;">Phy: <strong>${s.phy}</strong>
+            <input type="range" min="40" max="100" value="${s.phy}" data-st="${idx}" data-f="phy" />
+          </label>
+        </div>
+      `).join("");
+
+      document.querySelectorAll("[data-st]").forEach(inp => inp.addEventListener("input", () => {
+        students[Number(inp.dataset.st)][inp.dataset.f] = Number(inp.value);
+        renderViews();
+      }));
+    }
+
+    function renderViews() {
+      document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      const { mathG, phyG, simG } = buildGraphs();
+      const n = students.length;
+
+      // Popularity across Math + Phy (unique mentors per student)
+      const pop = students.map((_, j) => {
+        const set = new Set();
+        for (let i = 0; i < n; i++) if (mathG[i][j] === 1 || phyG[i][j] === 1) set.add(i);
+        return `${students[j].name}:${set.size}`;
+      });
+      document.getElementById("pop-badge").textContent = "Unique mentors → " + pop.join(" · ");
+
+      let activeMat = mathG;
+      if (mode === "sim") activeMat = simG;
+      if (mode === "pair") {
+        // Build pairing matrix
+        const pairG = Array.from({ length: n }, () => Array(n).fill(0));
+        const paired = new Set();
+        const pairs = [];
+        for (let i = 0; i < n; i++) {
+          for (let j = 0; j < n; j++) {
+            if (mathG[i][j] === 1 && phyG[j][i] === 1 && !paired.has(i) && !paired.has(j)) {
+              paired.add(i); paired.add(j);
+              pairG[i][j] = 1; pairG[j][i] = 1;
+              pairs.push(`${students[i].name} (Math) ↔ ${students[j].name} (Phy)`);
+            }
+          }
+        }
+        activeMat = pairG;
+        document.getElementById("extra-info").innerHTML = pairs.length
+          ? `<strong>Study Group Pairs:</strong> ${pairs.join(", ")}`
+          : `No mutual study pairs yet (need <span class="mono">i</span> mentoring <span class="mono">j</span> in Math AND <span class="mono">j</span> mentoring <span class="mono">i</span> in Phy).`;
+      } else if (mode === "mentor") {
+        document.getElementById("extra-info").innerHTML = `<strong>Mentoring Rule:</strong> Directed edge <span class="mono">i → j</span> exists if <span class="mono">10 &lt;= Math[i] - Math[j] &lt;= 20</span>.`;
+      } else {
+        document.getElementById("extra-info").innerHTML = `<strong>Similarity Rule:</strong> Symmetric edge <span class="mono">i ↔ j</span> exists if <span class="mono">abs(Math[i]-Math[j]) &lt;= 10</span> AND <span class="mono">abs(Phy[i]-Phy[j]) &lt;= 10</span> (includes self-loops <span class="mono">i == j</span>).`;
+      }
+
+      // Update slider number labels without rebuilding inputs
+      document.querySelectorAll("[data-st]").forEach(inp => {
+        inp.previousElementSibling.textContent = students[Number(inp.dataset.st)][inp.dataset.f];
+      });
+
+      // SVG edges
+      const r = 20;
+      let edgesHtml = "";
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (i === j || activeMat[i][j] !== 1) continue;
+          const a = students[i], b = students[j];
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+          const ux = dx / d, uy = dy / d;
+          const x1 = a.x + ux * r, y1 = a.y + uy * r;
+          const x2 = b.x - ux * (r + 3), y2 = b.y - uy * (r + 3);
+          const ox = -uy * 6, oy = ux * 6;
+          edgesHtml += `<line x1="${(x1+ox).toFixed(1)}" y1="${(y1+oy).toFixed(1)}" x2="${(x2+ox).toFixed(1)}" y2="${(y2+oy).toFixed(1)}" stroke="var(--primary)" stroke-width="2" marker-end="url(#m-arr)" />`;
+        }
+      }
+      document.getElementById("g-edges").innerHTML = edgesHtml;
+      document.getElementById("g-nodes").innerHTML = students.map(s => `
+        <circle cx="${s.x}" cy="${s.y}" r="${r}" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
+        <text x="${s.x}" y="${s.y + 4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">${s.name}</text>
+      `).join("");
+
+      // Matrix table
+      document.getElementById("mat-wrap").innerHTML = `<table class="mono">
+        <thead><tr><th>i \\ j</th>${students.map(s => `<th style="text-align:center;">${s.name}</th>`).join("")}</tr></thead>
+        <tbody>${activeMat.map((row, i) => `<tr><th>${students[i].name}</th>${row.map(v =>
+          `<td style="text-align:center;background:${v ? "var(--primary-tint)" : "transparent"};font-weight:${v ? 700 : 400};">${v}</td>`
+        ).join("")}</tr>`).join("")}</tbody>
+      </table>`;
+    }
+
+    document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; renderViews(); }));
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      students = defaultStudents.map(s => ({ ...s }));
+      renderSliders();
+      renderViews();
+    });
+
+    renderSliders();
+    renderViews();
+  </script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 5 Visualizer · Lists &amp; Standard List Functions</title>
+  <link rel="stylesheet" href="../assets/css/visualizer.css" />
+</head>
+<body>
+  <main class="viz-container">
+    <header class="viz-header">
+      <div>
+        <h1>Week 5: Lists &amp; Standard List Functions</h1>
+        <p>Experiment with <span class="mono">++</span>, <span class="mono">first</span>, <span class="mono">last</span>, <span class="mono">rest</span>, <span class="mono">init</span>, <span class="mono">length</span>, and <span class="mono">member</span>, and trace common elements.</p>
+      </div>
+    </header>
+
+    <section class="grid-2">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="sec-head">
+          <h2>Interactive List <span class="mono">l</span></h2>
+          <button id="btn-reset" class="btn btn-sm" type="button">Reset Default</button>
+        </div>
+        <div id="list-chips" class="chip-list"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input id="inp-val" type="number" value="42" style="width:90px;" />
+          <button id="btn-append" class="btn primary" type="button">l = l ++ [x]</button>
+          <button id="btn-member" class="btn" type="button">Check member(l, x)</button>
+        </div>
+        <div id="member-out" class="trace-box">Click any function below or test <span class="mono">member(l, x)</span>.</div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <h2>Standard List Functions (Tutorial 5.1)</h2>
+          <span class="muted">Click any row to highlight elements</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Function</th><th>Result</th></tr></thead>
+            <tbody id="fn-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <h2>Common Elements with Nested <span class="mono">foreach</span></h2>
+        <button id="btn-common" class="btn primary btn-sm" type="button">Find Common Elements</button>
+      </div>
+      <div class="chip-list" style="margin-bottom:10px;">
+        <span class="badge info">mayList = [10, 24, 31, 45]</span>
+        <span class="badge info">chennaiList = [10, 45, 52]</span>
+        <span class="badge ok">mayChennaiList = <span id="common-out" class="mono">[]</span></span>
+      </div>
+      <div id="common-trace" class="trace-box">Click <strong>Find Common Elements</strong> to simulate nested <span class="mono">foreach x in mayList { foreach y in chennaiList }</span>.</div>
+    </section>
+  </main>
+
+  <script src="../assets/js/viz-shell.js"></script>
+  <script>
+    initVizShell(5);
+    let list = [10, 13, 2, 17, 25];
+    let highlightFn = null;
+
+    function computeFns() {
+      const len = list.length;
+      return [
+        { key: "length", call: "length(l)", val: String(len), hl: () => list.map((_, i) => i) },
+        { key: "first",  call: "first(l)",  val: len ? String(list[0]) : "Error (empty)", hl: () => len ? [0] : [] },
+        { key: "last",   call: "last(l)",   val: len ? String(list[len - 1]) : "Error (empty)", hl: () => len ? [len - 1] : [] },
+        { key: "rest",   call: "rest(l)",   val: len ? `[${list.slice(1).join(", ")}]` : "[]", hl: () => list.map((_, i) => i).slice(1) },
+        { key: "init",   call: "init(l)",   val: len ? `[${list.slice(0, -1).join(", ")}]` : "[]", hl: () => list.map((_, i) => i).slice(0, -1) }
+      ];
+    }
+
+    function render() {
+      const fns = computeFns();
+      const activeObj = fns.find(f => f.key === highlightFn);
+      const hlIdx = activeObj ? activeObj.hl() : [];
+
+      document.getElementById("list-chips").innerHTML = list.length
+        ? list.map((v, i) => `<span class="chip ${hlIdx.includes(i) ? "hl" : ""}">${v}</span>`).join("")
+        : `<span class="muted">[] (empty list)</span>`;
+
+      document.getElementById("fn-body").innerHTML = fns.map(f =>
+        `<tr class="clickable ${highlightFn === f.key ? "row-active" : ""}" data-fn="${f.key}" style="cursor:pointer;">
+          <td class="mono"><strong>${f.call}</strong></td>
+          <td class="mono">${f.val}</td>
+        </tr>`
+      ).join("");
+
+      document.querySelectorAll("[data-fn]").forEach(tr => tr.addEventListener("click", () => {
+        highlightFn = highlightFn === tr.dataset.fn ? null : tr.dataset.fn;
+        render();
+      }));
+    }
+
+    document.getElementById("btn-append").addEventListener("click", () => {
+      const x = Number(document.getElementById("inp-val").value);
+      list = [...list, x];
+      document.getElementById("member-out").innerHTML = `Appended <span class="mono">[${x}]</span> using <span class="mono">l = l ++ [${x}]</span>.`;
+      render();
+    });
+
+    document.getElementById("btn-member").addEventListener("click", () => {
+      const x = Number(document.getElementById("inp-val").value);
+      const found = list.includes(x);
+      document.getElementById("member-out").innerHTML = `<span class="mono">member(l, ${x})</span> → <strong class="${found ? "badge ok" : "badge bad"}">${found ? "True" : "False"}</strong>`;
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      list = [10, 13, 2, 17, 25];
+      highlightFn = null;
+      render();
+    });
+
+    document.getElementById("btn-common").addEventListener("click", () => {
+      const a = [10, 24, 31, 45], b = [10, 45, 52];
+      const out = [], matches = [];
+      for (const x of a) for (const y of b) if (x === y) { out.push(x); matches.push(`${x} == ${y}`); }
+      document.getElementById("common-out").textContent = `[${out.join(", ")}]`;
+      document.getElementById("common-trace").innerHTML = `Checked ${a.length * b.length} pairs (${a.length} × ${b.length}). Matches found: <span class="mono">${matches.join(", ")}</span>.`;
+    });
+
+    render();
+  </script>
+</body>
+</html>

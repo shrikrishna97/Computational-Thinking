@@ -1,5 +1,3 @@
----
-
 # **Week – 1 CT Course Notes**
 
 ---

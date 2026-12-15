@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 7 Visualizer · Dictionaries &amp; isKey Accumulator</title>
+  <link rel="stylesheet" href="../assets/css/visualizer.css" />
+</head>
+<body>
+  <main class="viz-container">
+    <header class="viz-header">
+      <div>
+        <h1>Week 7: Dictionaries &amp; the <span class="mono">isKey(d, k)</span> Accumulator Pattern</h1>
+        <p>Step through incoming match scores and watch how <span class="mono">isKey(runs, player)</span> decides whether to create or accumulate.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btn-step" class="btn primary" type="button">Process Next Row</button>
+        <button id="btn-all" class="btn" type="button">Run All</button>
+        <button id="btn-reset" class="btn" type="button">Reset</button>
+      </div>
+    </header>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="sec-head">
+          <h2>Incoming Match Records</h2>
+          <span id="stream-badge" class="badge info">0 / 7 processed</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Player (Key)</th><th>Score</th><th>Status</th></tr></thead>
+            <tbody id="stream-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="sec-head">
+          <h2>Live Dictionary <span class="mono">runs</span></h2>
+          <span class="muted">Random access by key</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Key (<span class="mono">k</span>)</th><th>Value (<span class="mono">runs[k]</span>)</th></tr></thead>
+            <tbody id="dict-body"></tbody>
+          </table>
+        </div>
+        <div id="trace-msg" class="trace-box">Click <strong>Process Next Row</strong> to watch <span class="mono">isKey(runs, player)</span> in action.</div>
+        <pre id="code-box" class="code-box"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/js/viz-shell.js"></script>
+  <script>
+    initVizShell(7);
+    const stream = [
+      { player: "Kohli", score: 82 },
+      { player: "Rohit", score: 45 },
+      { player: "Kohli", score: 54 },
+      { player: "Gill",  score: 71 },
+      { player: "Rohit", score: 63 },
+      { player: "Kohli", score: 31 },
+      { player: "Gill",  score: 29 }
+    ];
+
+    const codeLines = [
+      "if (isKey(runs, player)) {",
+      "    runs[player] = runs[player] + score",
+      "}",
+      "else {",
+      "    runs[player] = score",
+      "}"
+    ];
+
+    let idx = 0, runs = {}, lastKey = null, branch = null, msg = "Click <strong>Process Next Row</strong> to watch <span class='mono'>isKey(runs, player)</span> in action.";
+
+    function step() {
+      if (idx >= stream.length) return;
+      const row = stream[idx];
+      lastKey = row.player;
+      if (Object.prototype.hasOwnProperty.call(runs, row.player)) {
+        const old = runs[row.player];
+        runs[row.player] = old + row.score;
+        branch = "if";
+        msg = `<span class="mono">isKey(runs, "${row.player}") == True</span> → updated <span class="mono">${old} + ${row.score} = ${runs[row.player]}</span>.`;
+      } else {
+        runs[row.player] = row.score;
+        branch = "else";
+        msg = `<span class="mono">isKey(runs, "${row.player}") == False</span> → created new key <span class="mono">runs["${row.player}"] = ${row.score}</span>.`;
+      }
+      idx++;
+      render();
+    }
+
+    function render() {
+      document.getElementById("stream-badge").textContent = `${idx} / ${stream.length} processed`;
+      document.getElementById("stream-body").innerHTML = stream.map((r, i) =>
+        `<tr class="${i === idx ? "row-active" : i < idx ? "row-dim" : ""}">
+          <td class="mono">${i + 1}</td><td><strong>${r.player}</strong></td><td class="mono">${r.score}</td>
+          <td>${i === idx ? '<span class="badge info">Next</span>' : i < idx ? '<span class="badge ok">Done</span>' : '<span class="muted">Queued</span>'}</td>
+        </tr>`
+      ).join("");
+
+      const keys = Object.keys(runs);
+      document.getElementById("dict-body").innerHTML = keys.length
+        ? keys.map(k => `<tr class="${k === lastKey ? "row-match" : ""}"><td class="mono"><strong>"${k}"</strong></td><td class="mono">${runs[k]}</td></tr>`).join("")
+        : `<tr><td colspan="2" class="muted" style="text-align:center;">{} (empty dictionary)</td></tr>`;
+
+      document.getElementById("trace-msg").innerHTML = msg;
+      document.getElementById("code-box").innerHTML = codeLines.map((l, i) => {
+        const hl = (branch === "if" && i <= 1) || (branch === "else" && (i === 3 || i === 4));
+        return `<span class="code-line ${hl ? "hl" : ""}">${l}</span>`;
+      }).join("");
+      document.getElementById("btn-step").disabled = idx >= stream.length;
+      document.getElementById("btn-all").disabled = idx >= stream.length;
+    }
+
+    document.getElementById("btn-step").addEventListener("click", step);
+    document.getElementById("btn-all").addEventListener("click", () => { while (idx < stream.length) step(); });
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      idx = 0; runs = {}; lastKey = null; branch = null;
+      msg = "Dictionary reset to <span class='mono'>{}</span>.";
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
